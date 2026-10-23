@@ -9,6 +9,7 @@ use App\Models\ClassLecture;
 use App\Models\EvaluationRecord;
 use App\Services\FkiScraperService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class ApiIntegrationController extends Controller
 {
@@ -49,6 +50,8 @@ class ApiIntegrationController extends Controller
             'system_name' => 'required|string',
             'endpoint_url' => 'required|string',
             'auth_type' => 'required|in:bearer,api_key,basic,none',
+            'api_token' => 'nullable|string',
+            'sync_mode' => 'nullable|in:hybrid,live_only,catalog_only',
             'notes' => 'nullable|string',
         ]);
 
@@ -56,9 +59,64 @@ class ApiIntegrationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Konfigurasi integrasi berhasil diperbarui',
+            'message' => 'Konfigurasi integrasi API berhasil diperbarui',
             'data' => $integration,
         ]);
+    }
+
+    public function testConnection($id)
+    {
+        $integration = ApiIntegration::findOrFail($id);
+        $url = $integration->endpoint_url;
+
+        $start = microtime(true);
+        try {
+            $client = Http::timeout(4);
+            if ($integration->auth_type === 'bearer' && !empty($integration->api_token)) {
+                $client = $client->withToken($integration->api_token);
+            } elseif ($integration->auth_type === 'api_key' && !empty($integration->api_token)) {
+                $client = $client->withHeaders(['X-API-KEY' => $integration->api_token]);
+            }
+
+            $response = $client->get($url);
+            $duration = round((microtime(true) - $start) * 1000);
+
+            if ($response->successful()) {
+                $integration->update([
+                    'status' => 'connected',
+                    'last_response_summary' => [
+                        'status_code' => $response->status(),
+                        'latency_ms' => $duration,
+                        'message' => 'Endpoint BTI/STAR berhasil dijangkau dan siap sinkronisasi data riil.',
+                        'checked_at' => now()->toIso8601String(),
+                    ]
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'status' => 'connected',
+                    'latency_ms' => $duration,
+                    'status_code' => $response->status(),
+                    'message' => "Koneksi ke {$integration->system_name} berhasil ({$duration} ms). Endpoint live dan merespons 200 OK.",
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'status' => 'error',
+                    'latency_ms' => $duration,
+                    'status_code' => $response->status(),
+                    'message' => "Endpoint merespons dengan kode status HTTP {$response->status()}.",
+                ]);
+            }
+        } catch (\Exception $e) {
+            $duration = round((microtime(true) - $start) * 1000);
+            return response()->json([
+                'success' => false,
+                'status' => 'unreachable',
+                'latency_ms' => $duration,
+                'message' => "Endpoint {$url} belum dapat dijangkau dari jaringan ini. Server BTI UMS memerlukan koneksi Intranet / VPN Kampus UMS. Sistem siap menggunakan sinkronisasi berkas Excel atau katalog lokal.",
+            ]);
+        }
     }
 
     /**

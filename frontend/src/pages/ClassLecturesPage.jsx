@@ -17,11 +17,14 @@ import {
   FileSpreadsheet,
   ChevronLeft,
   ChevronRight,
+  Plus,
+  Pencil,
+  Trash2,
   X
 } from 'lucide-react';
 
 export default function ClassLecturesPage() {
-  const { activePeriod } = useAuth();
+  const { activePeriod, user } = useAuth();
   const [lectures, setLectures] = useState([]);
   const [summary, setSummary] = useState(null);
   const [search, setSearch] = useState('');
@@ -36,6 +39,25 @@ export default function ClassLecturesPage() {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [importing, setImporting] = useState(false);
   const [parsedRows, setParsedRows] = useState([]);
+
+  // Create / Edit Modal State
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({
+    course_code: '',
+    course_name: '',
+    unit: 'S1 Teknik Informatika',
+    class_name: 'Kelas A',
+    lecturer_name: '',
+    sks: 3,
+    total_students: 40,
+    sessions_held: 16,
+    rps_compliance_pct: 100,
+    edom_score: 3.80,
+    average_final_grade: 3.50,
+    passing_rate_pct: 95,
+  });
 
   const loadData = async () => {
     setLoading(true);
@@ -57,6 +79,100 @@ export default function ClassLecturesPage() {
   useEffect(() => {
     loadData();
   }, [activePeriod]);
+
+  const handleOpenCreateModal = () => {
+    setEditingId(null);
+    setFormData({
+      course_code: '',
+      course_name: '',
+      unit: user?.unit && user?.unit !== 'Fakultas Komunikasi dan Informatika' ? user.unit : 'S1 Teknik Informatika',
+      class_name: 'Kelas A',
+      lecturer_name: user?.name || '',
+      sks: 3,
+      total_students: 40,
+      sessions_held: 16,
+      rps_compliance_pct: 100,
+      edom_score: 3.80,
+      average_final_grade: 3.50,
+      passing_rate_pct: 95,
+    });
+    setIsFormModalOpen(true);
+  };
+
+  const handleOpenEditModal = (lecture) => {
+    setEditingId(lecture.id);
+    setFormData({
+      course_code: lecture.course_code || '',
+      course_name: lecture.course_name || '',
+      unit: lecture.unit || 'S1 Teknik Informatika',
+      class_name: lecture.class_name || 'Kelas A',
+      lecturer_name: lecture.lecturer_name || '',
+      sks: lecture.sks || 3,
+      total_students: lecture.total_students || 40,
+      sessions_held: lecture.sessions_held || 16,
+      rps_compliance_pct: lecture.rps_compliance_pct || 100,
+      edom_score: lecture.edom_score || 3.80,
+      average_final_grade: lecture.average_final_grade || 3.50,
+      passing_rate_pct: lecture.passing_rate_pct || 95,
+    });
+    setIsFormModalOpen(true);
+  };
+
+  const handleSaveLecture = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      if (editingId) {
+        const res = await classLectureService.update(editingId, {
+          ...formData,
+          academic_period_id: activePeriod?.id || 1,
+        });
+        if (res.success) {
+          setAlertMsg({
+            type: 'success',
+            text: `Kelas ${formData.course_code} - ${formData.course_name} (${formData.class_name}) berhasil diperbarui!`,
+          });
+          setIsFormModalOpen(false);
+          await loadData();
+        }
+      } else {
+        const res = await classLectureService.create({
+          ...formData,
+          academic_period_id: activePeriod?.id || 1,
+        });
+        if (res.success) {
+          setAlertMsg({
+            type: 'success',
+            text: `Kelas ${formData.course_code} - ${formData.course_name} (${formData.class_name}) berhasil ditambahkan!`,
+          });
+          setIsFormModalOpen(false);
+          await loadData();
+        }
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Gagal menyimpan data perkuliahan. Mohon periksa kembali kolom input.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteLecture = async (lecture) => {
+    if (!window.confirm(`Apakah Anda yakin ingin menghapus kelas "${lecture.course_name} (${lecture.class_name})"?`)) {
+      return;
+    }
+    try {
+      const res = await classLectureService.delete(lecture.id);
+      if (res.success) {
+        setAlertMsg({
+          type: 'success',
+          text: `Kelas ${lecture.course_code} (${lecture.class_name}) berhasil dihapus.`,
+        });
+        await loadData();
+      }
+    } catch (err) {
+      alert('Gagal menghapus kelas perkuliahan.');
+    }
+  };
 
   const handleSyncStar = async () => {
     setSyncing(true);
@@ -304,6 +420,14 @@ export default function ClassLecturesPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <button
+            onClick={handleOpenCreateModal}
+            className="px-3.5 py-2 bg-[#045cb4] hover:bg-[#002b66] text-white font-semibold rounded-lg text-xs shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 text-amber-300 shrink-0" />
+            <span>Tambah Kelas</span>
+          </button>
+
+          <button
             onClick={handleExportTableToExcel}
             className="px-3.5 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-lg text-xs shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             title="Export data tabel yang sedang tampil ke file Excel (.xlsx)"
@@ -323,9 +447,9 @@ export default function ClassLecturesPage() {
           <button
             onClick={handleSyncStar}
             disabled={syncing}
-            className="px-4 py-2 bg-[#045cb4] hover:bg-[#002b66] text-white font-semibold rounded-lg text-xs shadow-xs transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
+            className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-lg text-xs shadow-xs transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
           >
-            <RefreshCw className={`w-4 h-4 text-amber-300 shrink-0 ${syncing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-[#045cb4] shrink-0 ${syncing ? 'animate-spin' : ''}`} />
             <span>{syncing ? 'Menyinkronkan...' : 'Sinkronkan Data STAR UMS'}</span>
           </button>
         </div>
@@ -452,12 +576,13 @@ export default function ClassLecturesPage() {
                 <th className="py-3 px-3 text-center whitespace-nowrap">Pertemuan (RPS)</th>
                 <th className="py-3 px-3 text-center whitespace-nowrap">Skor EDOM</th>
                 <th className="py-3 px-3 text-center whitespace-nowrap">Rerata Nilai</th>
+                <th className="py-3 px-3 text-center whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {paginatedLectures.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="py-8 text-center text-slate-400">
+                  <td colSpan="10" className="py-8 text-center text-slate-400">
                     {loading ? 'Memuat data perkuliahan...' : 'Belum ada data kelas perkuliahan yang sesuai.'}
                   </td>
                 </tr>
@@ -499,6 +624,24 @@ export default function ClassLecturesPage() {
                     </td>
                     <td className="py-3 px-3 text-center font-bold text-slate-900 whitespace-nowrap">
                       {l.average_final_grade}
+                    </td>
+                    <td className="py-3 px-3 text-center whitespace-nowrap">
+                      <div className="flex items-center justify-center gap-1">
+                        <button
+                          onClick={() => handleOpenEditModal(l)}
+                          className="p-1.5 text-slate-500 hover:text-[#045cb4] hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                          title="Edit Kelas"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteLecture(l)}
+                          className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                          title="Hapus Kelas"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -637,7 +780,7 @@ export default function ClassLecturesPage() {
                 <button
                   type="button"
                   onClick={() => setIsImportModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50"
+                  className="px-4 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
                 >
                   Batal
                 </button>
@@ -645,12 +788,242 @@ export default function ClassLecturesPage() {
                   type="button"
                   onClick={handleConfirmImport}
                   disabled={parsedRows.length === 0 || importing}
-                  className="px-4 py-2 bg-[#045cb4] hover:bg-[#002b66] text-white font-semibold rounded-lg shadow-xs transition-colors disabled:opacity-50"
+                  className="px-4 py-2 bg-[#045cb4] hover:bg-[#002b66] text-white font-semibold rounded-lg shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {importing ? 'Mengimpor...' : `Simpan ${parsedRows.length} Data Kelas`}
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Tambah / Edit Kelas Perkuliahan */}
+      {isFormModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 max-h-[90vh] flex flex-col">
+            <div className="bg-[#002b66] text-white p-4 flex items-center justify-between border-b-2 border-amber-400 shrink-0">
+              <div className="font-bold text-sm flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-amber-300" />
+                <span>{editingId ? 'Edit Data Kelas Perkuliahan' : 'Tambah Kelas Perkuliahan Baru'}</span>
+              </div>
+              <button 
+                onClick={() => setIsFormModalOpen(false)} 
+                className="text-slate-300 hover:text-white p-1 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveLecture} className="p-6 overflow-y-auto space-y-4 text-xs">
+              <p className="text-slate-500">
+                {editingId 
+                  ? 'Perbarui detail informasi kelas, dosen pengampu, atau capaian evaluasi EDOM.' 
+                  : 'Tambahkan data mata kuliah dan kelas baru secara manual ke basis data FKI UMS.'}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Kode Mata Kuliah <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Contoh: INF10101"
+                    value={formData.course_code}
+                    onChange={(e) => setFormData({ ...formData, course_code: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden font-mono uppercase"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Nama Mata Kuliah <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Contoh: Algoritma & Pemrograman Dasar"
+                    value={formData.course_name}
+                    onChange={(e) => setFormData({ ...formData, course_name: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Program Studi <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={formData.unit}
+                    onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
+                  >
+                    <option value="S1 Teknik Informatika">S1 Teknik Informatika</option>
+                    <option value="S1 Ilmu Komunikasi">S1 Ilmu Komunikasi</option>
+                    <option value="S1 Sistem Informasi">S1 Sistem Informasi</option>
+                    <option value="S1 Kecerdasan Buatan (AI)">S1 Kecerdasan Buatan (AI)</option>
+                    <option value="S2 Magister Informatika">S2 Magister Informatika</option>
+                    <option value="S3 Doktor Informatika">S3 Doktor Informatika</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Nama Kelas <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Contoh: Kelas A / Kelas Internasional"
+                    value={formData.class_name}
+                    onChange={(e) => setFormData({ ...formData, class_name: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Dosen Pengampu <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Nama lengkap beserta gelar akademik"
+                    value={formData.lecturer_name}
+                    onChange={(e) => setFormData({ ...formData, lecturer_name: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Bobot SKS <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="6"
+                    required
+                    value={formData.sks}
+                    onChange={(e) => setFormData({ ...formData, sks: Number(e.target.value) })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Jumlah Mahasiswa Terdaftar
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.total_students}
+                    onChange={(e) => setFormData({ ...formData, total_students: Number(e.target.value) })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Realisasi Sesi RPS (Maks. 16)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="16"
+                    value={formData.sessions_held}
+                    onChange={(e) => {
+                      const sess = Number(e.target.value);
+                      setFormData({ 
+                        ...formData, 
+                        sessions_held: sess,
+                        rps_compliance_pct: Math.round((sess / 16) * 100 * 10) / 10
+                      });
+                    }}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Skor Rerata EDOM (0 - 4.00)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="4"
+                    value={formData.edom_score}
+                    onChange={(e) => setFormData({ ...formData, edom_score: Number(e.target.value) })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Rerata Nilai Akhir (0 - 4.00)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="4"
+                    value={formData.average_final_grade}
+                    onChange={(e) => setFormData({ ...formData, average_final_grade: Number(e.target.value) })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Tingkat Kelulusan (%)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="100"
+                    value={formData.passing_rate_pct}
+                    onChange={(e) => setFormData({ ...formData, passing_rate_pct: Number(e.target.value) })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-200 flex justify-end space-x-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsFormModalOpen(false)}
+                  className="px-4 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-5 py-2 bg-[#045cb4] hover:bg-[#002b66] text-white font-semibold rounded-lg shadow-xs transition-colors disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <span>{editingId ? 'Simpan Perubahan' : 'Tambahkan Kelas'}</span>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

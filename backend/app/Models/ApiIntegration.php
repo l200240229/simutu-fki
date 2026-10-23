@@ -14,6 +14,8 @@ class ApiIntegration extends Model
         'system_name',
         'endpoint_url',
         'auth_type',
+        'api_token',
+        'sync_mode',
         'status',
         'last_synced_at',
         'total_records_synced',

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { evaluationService, integrationService, followUpService } from '../services/api';
+import { evaluationService, integrationService, followUpService, classLectureService } from '../services/api';
 import { 
   TrendingUp, 
   CheckCircle, 
@@ -29,6 +29,7 @@ export default function DashboardPage({ setActiveTab }) {
   const [evaluations, setEvaluations] = useState([]);
   const [integrations, setIntegrations] = useState([]);
   const [followUps, setFollowUps] = useState([]);
+  const [lectureSummary, setLectureSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [syncingId, setSyncingId] = useState(null);
 
@@ -39,17 +40,19 @@ export default function DashboardPage({ setActiveTab }) {
     setLoading(true);
     try {
       const periodId = activePeriod?.id;
-      const [sumRes, evalRes, intRes, rtlRes] = await Promise.all([
+      const [sumRes, evalRes, intRes, rtlRes, lecRes] = await Promise.all([
         evaluationService.getSummary(periodId),
         evaluationService.getAll({ academic_period_id: periodId }),
         integrationService.getAll(),
         followUpService.getAll({ academic_period_id: periodId }),
+        classLectureService.getSummary(periodId),
       ]);
 
       if (sumRes.success) setSummary(sumRes.data);
       if (evalRes.success) setEvaluations(evalRes.data);
       if (intRes.success) setIntegrations(intRes.data);
       if (rtlRes.success) setFollowUps(rtlRes.data);
+      if (lecRes?.success) setLectureSummary(lecRes.data);
     } catch (err) {
       console.error('Error loading dashboard data:', err);
     } finally {
@@ -73,68 +76,84 @@ export default function DashboardPage({ setActiveTab }) {
     }
   };
 
-  const prodiComparison = [
+  const prodiConfig = [
     {
       name: 'S1 Teknik Informatika',
       kaprodi: 'Dedi Gunawan, S.T., M.Sc., Ph.D.',
       akreditasi: 'Unggul (LAM INFOKOM)',
       akreditasiBadge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      totalClasses: 14,
-      compliance: 94.2,
-      edom: evaluations.find(e => e.unit === 'S1 Teknik Informatika' && e.indicator_code.startsWith('EDOM'))?.realization_value || 3.82,
-      rtlCount: followUps.filter(f => f.unit === 'S1 Teknik Informatika').length,
+      defaultClasses: 14,
+      defaultCompliance: 94.2,
+      defaultEdom: 3.82,
     },
     {
       name: 'S1 Ilmu Komunikasi',
       kaprodi: 'Sidiq Setyawan, S.I.Kom., M.I.Kom.',
       akreditasi: 'Unggul (BAN-PT)',
       akreditasiBadge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      totalClasses: 12,
-      compliance: 92.5,
-      edom: evaluations.find(e => e.unit === 'S1 Ilmu Komunikasi' && e.indicator_code.startsWith('EDOM'))?.realization_value || 3.85,
-      rtlCount: followUps.filter(f => f.unit === 'S1 Ilmu Komunikasi').length,
+      defaultClasses: 12,
+      defaultCompliance: 92.5,
+      defaultEdom: 3.85,
     },
     {
       name: 'S1 Sistem Informasi',
       kaprodi: 'Dr. Eng. Yusuf Sulistyo Nugroho, S.T., M.Eng.',
       akreditasi: 'Baik Sekali',
       akreditasiBadge: 'bg-blue-50 text-blue-800 border-blue-200',
-      totalClasses: 8,
-      compliance: 90.0,
-      edom: evaluations.find(e => e.unit === 'S1 Sistem Informasi' && e.indicator_code.startsWith('EDOM'))?.realization_value || 3.79,
-      rtlCount: followUps.filter(f => f.unit === 'S1 Sistem Informasi').length,
+      defaultClasses: 8,
+      defaultCompliance: 90.0,
+      defaultEdom: 3.79,
     },
     {
       name: 'S1 Kecerdasan Buatan (AI)',
       kaprodi: 'Widi Widayat, S.Kom., M.Eng.',
       akreditasi: 'Prodi Baru FKI',
       akreditasiBadge: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-      totalClasses: 5,
-      compliance: 96.0,
-      edom: evaluations.find(e => e.unit === 'S1 Kecerdasan Buatan (AI)' && e.indicator_code.startsWith('EDOM'))?.realization_value || 3.84,
-      rtlCount: followUps.filter(f => f.unit === 'S1 Kecerdasan Buatan (AI)').length,
+      defaultClasses: 5,
+      defaultCompliance: 96.0,
+      defaultEdom: 3.84,
     },
     {
       name: 'S2 Magister Informatika',
       kaprodi: 'Dr. Fajar Suryawan, M.Eng.Sc.',
       akreditasi: 'Pascasarjana',
       akreditasiBadge: 'bg-purple-50 text-purple-800 border-purple-200',
-      totalClasses: 4,
-      compliance: 97.5,
-      edom: evaluations.find(e => e.unit === 'S2 Magister Informatika' && e.indicator_code.startsWith('EDOM'))?.realization_value || 3.88,
-      rtlCount: followUps.filter(f => f.unit === 'S2 Magister Informatika').length,
+      defaultClasses: 4,
+      defaultCompliance: 97.5,
+      defaultEdom: 3.88,
     },
     {
       name: 'S3 Doktor Informatika',
       kaprodi: 'Prof. Heru Supriyono, M.Sc., Ph.D.',
       akreditasi: 'Program Doktoral',
       akreditasiBadge: 'bg-rose-50 text-rose-800 border-rose-200',
-      totalClasses: 2,
-      compliance: 98.0,
-      edom: evaluations.find(e => e.unit === 'S3 Doktor Informatika' && e.indicator_code.startsWith('EDOM'))?.realization_value || 3.92,
-      rtlCount: followUps.filter(f => f.unit === 'S3 Doktor Informatika').length,
+      defaultClasses: 2,
+      defaultCompliance: 98.0,
+      defaultEdom: 3.92,
     },
   ];
+
+  // Matriks dinamis berbasis data riil tersinkron / terimpor
+  const prodiComparison = prodiConfig.map((p) => {
+    const liveStats = lectureSummary?.prodi_stats?.[p.name];
+    const evalEdom = evaluations.find(e => e.unit === p.name && e.indicator_code.startsWith('EDOM'))?.realization_value;
+    const prodiEvals = evaluations.filter(e => e.unit === p.name);
+    const achievedEvals = prodiEvals.filter(e => e.status === 'melampaui' || e.status === 'memenuhi').length;
+    const dynamicCompliance = prodiEvals.length > 0 
+      ? Math.round((achievedEvals / prodiEvals.length) * 1000) / 10 
+      : (liveStats?.avg_compliance || p.defaultCompliance);
+
+    return {
+      name: p.name,
+      kaprodi: p.kaprodi,
+      akreditasi: p.akreditasi,
+      akreditasiBadge: p.akreditasiBadge,
+      totalClasses: liveStats?.total_classes ?? p.defaultClasses,
+      compliance: dynamicCompliance,
+      edom: liveStats?.avg_edom || evalEdom || p.defaultEdom,
+      rtlCount: followUps.filter(f => f.unit === p.name).length,
+    };
+  });
 
   const averageEdom = (prodiComparison.reduce((acc, p) => acc + Number(p.edom), 0) / prodiComparison.length).toFixed(2);
 

@@ -135,6 +135,10 @@ export const integrationService = {
     const res = await api.post(`/v1/integrations/${id}/sync`);
     return res.data;
   },
+  testConnection: async (id) => {
+    const res = await api.post(`/v1/integrations/${id}/test`);
+    return res.data;
+  },
   syncLecturersFromWebsite: async () => {
     const res = await api.post('/v1/sync/lecturers');
     return res.data;
@@ -168,6 +172,18 @@ export const classLectureService = {
   },
   importExcel: async (data) => {
     const res = await api.post('/v1/lectures/import-excel', data);
+    return res.data;
+  },
+  create: async (data) => {
+    const res = await api.post('/v1/lectures', data);
+    return res.data;
+  },
+  update: async (id, data) => {
+    const res = await api.put(`/v1/lectures/${id}`, data);
+    return res.data;
+  },
+  delete: async (id) => {
+    const res = await api.delete(`/v1/lectures/${id}`);
     return res.data;
   },
 };

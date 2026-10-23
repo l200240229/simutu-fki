@@ -15,12 +15,16 @@ import {
   Code2,
   BookOpen,
   Globe,
-  Upload
+  Upload,
+  Settings,
+  Activity,
+  X
 } from 'lucide-react';
 
 export default function ApiIntegrationPage({ setActiveTab }) {
   const [integrations, setIntegrations] = useState([]);
   const [syncingId, setSyncingId] = useState(null);
+  const [testingId, setTestingId] = useState(null);
   const [syncingWeb, setSyncingWeb] = useState(false);
   const [syncMessage, setSyncMessage] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,6 +36,18 @@ export default function ApiIntegrationPage({ setActiveTab }) {
     system_name: '',
     endpoint_url: '',
     auth_type: 'bearer',
+    notes: '',
+  });
+
+  // Modal Edit Konfigurasi Endpoint & Token
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [editForm, setEditForm] = useState({
+    system_name: '',
+    endpoint_url: '',
+    auth_type: 'bearer',
+    api_token: '',
+    sync_mode: 'hybrid',
     notes: '',
   });
 
@@ -72,6 +88,54 @@ export default function ApiIntegrationPage({ setActiveTab }) {
       });
     } finally {
       setSyncingId(null);
+    }
+  };
+
+  const handleTestConnection = async (item) => {
+    setTestingId(item.id);
+    setSyncMessage(null);
+    try {
+      const res = await integrationService.testConnection(item.id);
+      setSyncMessage({
+        type: res.success ? 'success' : 'info',
+        text: res.message,
+      });
+      await loadIntegrations();
+    } catch (err) {
+      setSyncMessage({
+        type: 'error',
+        text: `Gagal menguji koneksi ke ${item.endpoint_url}. Periksa format URL.`,
+      });
+    } finally {
+      setTestingId(null);
+    }
+  };
+
+  const handleOpenEdit = (item) => {
+    setEditingItem(item);
+    setEditForm({
+      system_name: item.system_name,
+      endpoint_url: item.endpoint_url,
+      auth_type: item.auth_type || 'bearer',
+      api_token: item.api_token || '',
+      sync_mode: item.sync_mode || 'hybrid',
+      notes: item.notes || '',
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const handleUpdateSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await integrationService.update(editingItem.id, editForm);
+      setIsEditModalOpen(false);
+      setSyncMessage({
+        type: 'success',
+        text: `Konfigurasi endpoint ${editForm.system_name} berhasil disimpan. Sistem siap digunakan.`,
+      });
+      await loadIntegrations();
+    } catch (err) {
+      alert('Gagal menyimpan perubahan konfigurasi.');
     }
   };
 
@@ -238,24 +302,154 @@ export default function ApiIntegrationPage({ setActiveTab }) {
             </div>
 
             {/* Bottom Actions */}
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-[11px] text-slate-400 flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 {item.last_synced_at ? new Date(item.last_synced_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : 'Belum sync'}
               </span>
 
-              <button
-                onClick={() => handleSync(item)}
-                disabled={syncingId === item.id}
-                className="px-3 py-1.5 bg-[#045cb4] hover:bg-[#002b66] text-white rounded-lg font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${syncingId === item.id ? 'animate-spin text-amber-300' : ''}`} />
-                <span>{syncingId === item.id ? 'Menyinkron...' : 'Sinkronkan Sekarang'}</span>
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleTestConnection(item)}
+                  disabled={testingId === item.id}
+                  className="px-2.5 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 rounded-lg font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  title="Uji keterjangkauan endpoint server BTI UMS (Ping latency)"
+                >
+                  <Activity className={`w-3.5 h-3.5 text-amber-500 shrink-0 ${testingId === item.id ? 'animate-spin' : ''}`} />
+                  <span>{testingId === item.id ? 'Menguji...' : 'Uji Koneksi'}</span>
+                </button>
+
+                <button
+                  onClick={() => handleOpenEdit(item)}
+                  className="px-2.5 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 rounded-lg font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  title="Ubah URL Endpoint atau Token API saat ada pembaruan dari BTI"
+                >
+                  <Settings className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <span>Konfigurasi</span>
+                </button>
+
+                <button
+                  onClick={() => handleSync(item)}
+                  disabled={syncingId === item.id}
+                  className="px-3 py-1.5 bg-[#045cb4] hover:bg-[#002b66] text-white rounded-lg font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer whitespace-nowrap"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${syncingId === item.id ? 'animate-spin text-amber-300' : ''}`} />
+                  <span>{syncingId === item.id ? 'Menyinkron...' : 'Sinkronkan'}</span>
+                </button>
+              </div>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Modal Edit Konfigurasi Endpoint & Token BTI UMS */}
+      {isEditModalOpen && editingItem && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95">
+            <div className="bg-[#002b66] text-white p-4 flex items-center justify-between border-b-2 border-amber-400">
+              <div className="font-bold text-sm flex items-center gap-2">
+                <Settings className="w-4 h-4 text-amber-300" />
+                <span>Konfigurasi Endpoint: {editingItem.system_name}</span>
+              </div>
+              <button onClick={() => setIsEditModalOpen(false)} className="text-slate-300 hover:text-white p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateSubmit} className="p-5 space-y-3.5 text-xs">
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">Nama Layanan Sistem</label>
+                <input
+                  type="text"
+                  required
+                  value={editForm.system_name}
+                  onChange={(e) => setEditForm({ ...editForm, system_name: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">URL Endpoint REST API (BTI UMS)</label>
+                <input
+                  type="text"
+                  required
+                  value={editForm.endpoint_url}
+                  onChange={(e) => setEditForm({ ...editForm, endpoint_url: e.target.value })}
+                  placeholder="https://star.ums.ac.id/api/v1/... atau IP Intranet Kampus"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">Masukkan URL resmi yang diberikan oleh BTI UMS untuk koneksi langsung.</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-700 font-semibold mb-1">Tipe Autentikasi</label>
+                  <select
+                    value={editForm.auth_type}
+                    onChange={(e) => setEditForm({ ...editForm, auth_type: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
+                  >
+                    <option value="bearer">Bearer Token (OAuth2 / JWT)</option>
+                    <option value="api_key">API Key (Header X-API-KEY)</option>
+                    <option value="basic">HTTP Basic Auth</option>
+                    <option value="none">Tanpa Autentikasi (Publik)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-slate-700 font-semibold mb-1">Mode Sinkronisasi</label>
+                  <select
+                    value={editForm.sync_mode}
+                    onChange={(e) => setEditForm({ ...editForm, sync_mode: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
+                  >
+                    <option value="hybrid">Otomatis (Live API + Fallback)</option>
+                    <option value="live_only">Wajib Live API BTI</option>
+                    <option value="catalog_only">Katalog Mandiri FKI</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">API Key / Secret Token (Opsional)</label>
+                <input
+                  type="password"
+                  value={editForm.api_token}
+                  onChange={(e) => setEditForm({ ...editForm, api_token: e.target.value })}
+                  placeholder="Kunci token rahasia dari Biro TI UMS..."
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">Catatan Keterangan</label>
+                <textarea
+                  rows="2"
+                  value={editForm.notes}
+                  onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                  placeholder="Catatan mengenai hak akses atau port BTI..."
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                ></textarea>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 flex justify-end space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="px-4 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition-colors"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#045cb4] hover:bg-[#002b66] text-white font-semibold rounded-lg shadow-xs transition-colors"
+                >
+                  Simpan Konfigurasi
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Info Box on How API Integration Works */}
       <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-5 text-xs text-slate-700">

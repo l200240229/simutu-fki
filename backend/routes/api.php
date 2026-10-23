@@ -51,11 +51,12 @@ Route::prefix('v1')->group(function () {
     // API Integrations (Koneksi API sistem lain)
     Route::post('sync/lecturers', [ApiIntegrationController::class, 'syncLecturers']);
     Route::post('integrations/{id}/sync', [ApiIntegrationController::class, 'sync']);
+    Route::post('integrations/{id}/test', [ApiIntegrationController::class, 'testConnection']);
     Route::apiResource('integrations', ApiIntegrationController::class);
 
     // Class Lectures & EDOM (Data Perkuliahan STAR UMS & Rekap EDOM)
     Route::get('lectures/summary', [ClassLectureController::class, 'summary']);
     Route::post('lectures/sync-star', [ClassLectureController::class, 'syncFromStar']);
     Route::post('lectures/import-excel', [ClassLectureController::class, 'importExcel']);
-    Route::get('lectures', [ClassLectureController::class, 'index']);
+    Route::apiResource('lectures', ClassLectureController::class);
 });

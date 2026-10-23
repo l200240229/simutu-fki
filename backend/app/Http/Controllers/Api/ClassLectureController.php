@@ -198,6 +198,91 @@ class ClassLectureController extends Controller
         ]);
     }
 
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'academic_period_id' => 'required|exists:academic_periods,id',
+            'course_code' => 'required|string',
+            'course_name' => 'required|string',
+            'unit' => 'required|string',
+            'class_name' => 'required|string',
+            'lecturer_name' => 'required|string',
+            'sks' => 'required|integer|min:1',
+            'total_students' => 'required|integer|min:0',
+            'sessions_held' => 'required|integer|min:0|max:16',
+            'rps_compliance_pct' => 'nullable|numeric|min:0|max:100',
+            'edom_score' => 'nullable|numeric|min:0|max:4',
+            'average_final_grade' => 'nullable|numeric|min:0|max:4',
+            'passing_rate_pct' => 'nullable|numeric|min:0|max:100',
+        ]);
+
+        $validated['source'] = 'MANUAL';
+        if (!isset($validated['rps_compliance_pct'])) {
+            $validated['rps_compliance_pct'] = round(($validated['sessions_held'] / 16) * 100, 1);
+        }
+
+        $lecture = ClassLecture::create($validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data kelas perkuliahan berhasil ditambahkan.',
+            'data' => $lecture,
+        ], 201);
+    }
+
+    public function show($id)
+    {
+        $lecture = ClassLecture::with('academicPeriod')->findOrFail($id);
+
+        return response()->json([
+            'success' => true,
+            'data' => $lecture,
+        ]);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $lecture = ClassLecture::findOrFail($id);
+
+        $validated = $request->validate([
+            'course_code' => 'required|string',
+            'course_name' => 'required|string',
+            'unit' => 'required|string',
+            'class_name' => 'required|string',
+            'lecturer_name' => 'required|string',
+            'sks' => 'required|integer|min:1',
+            'total_students' => 'required|integer|min:0',
+            'sessions_held' => 'required|integer|min:0|max:16',
+            'rps_compliance_pct' => 'nullable|numeric|min:0|max:100',
+            'edom_score' => 'nullable|numeric|min:0|max:4',
+            'average_final_grade' => 'nullable|numeric|min:0|max:4',
+            'passing_rate_pct' => 'nullable|numeric|min:0|max:100',
+        ]);
+
+        if (isset($validated['sessions_held']) && !isset($validated['rps_compliance_pct'])) {
+            $validated['rps_compliance_pct'] = round(($validated['sessions_held'] / 16) * 100, 1);
+        }
+
+        $lecture->update($validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data kelas perkuliahan berhasil diperbarui.',
+            'data' => $lecture,
+        ]);
+    }
+
+    public function destroy($id)
+    {
+        $lecture = ClassLecture::findOrFail($id);
+        $lecture->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data kelas perkuliahan berhasil dihapus.',
+        ]);
+    }
+
     public function importExcel(Request $request)
     {
         $validated = $request->validate([
