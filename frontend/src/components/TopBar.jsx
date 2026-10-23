@@ -44,8 +44,8 @@ export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpen
         };
       case 'reports':
         return {
-          title: 'Versi & Laporan Resmi Mutu FKI',
-          subtitle: 'Arsip Dokumen Laporan Per Periode, Pengesahan Dekan & Cetak PDF/Excel',
+          title: 'Laporan Monev Mutu Pembelajaran FKI',
+          subtitle: 'Dokumen Resmi Hasil Evaluasi Pembelajaran, Pengesahan Dekan & Cetak PDF/Excel',
         };
       case 'integrations':
         return {

@@ -61,10 +61,10 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
     },
     {
       id: 'reports',
-      label: 'Versi & Laporan Mutu',
+      label: 'Laporan Monev Mutu',
       icon: FileText,
-      badge: 'v2.0 Final',
-      badgeColor: 'bg-purple-400/20 text-purple-200 border-purple-400/30',
+      badge: 'GKM FKI',
+      badgeColor: 'bg-blue-400/20 text-blue-200 border-blue-400/30',
     },
     {
       id: 'integrations',

@@ -465,12 +465,12 @@ class DatabaseSeeder extends Seeder
             'created_by' => $kaprodiS3->id,
         ]);
 
-        // 6. Seed Report Versions
+        // 6. Seed Report Documents
         ReportVersion::create([
             'academic_period_id' => $periodGasal26->id,
             'unit' => 'Fakultas FKI',
             'report_type' => 'Monev Pembelajaran',
-            'version_tag' => 'v1.0-Draft',
+            'version_tag' => 'DOK-MONEV-2026/GKM-01',
             'title' => 'Laporan Monitoring & Evaluasi Mutu Pembelajaran Semester Gasal 2026/2027',
             'summary' => 'Laporan komprehensif capaian 6 Program Studi FKI (S1 Informatika, S1 Ilkom, S1 SI, S1 AI, S2 Magister, S3 Doktor) pada semester berjalan.',
             'statistics_data' => [
@@ -488,7 +488,7 @@ class DatabaseSeeder extends Seeder
             'academic_period_id' => $periodGenap25->id,
             'unit' => 'Fakultas FKI',
             'report_type' => 'Audit Mutu Internal (AMI)',
-            'version_tag' => 'v2.0-Final',
+            'version_tag' => 'DOK-AMI-2026/GKM-02',
             'title' => 'Laporan Akhir Audit Mutu Internal & Tindak Lanjut FKI UMS TA 2025/2026',
             'summary' => 'Dokumen resmi hasil audit mutu internal komprehensif 6 Program Studi FKI UMS dan penandatanganan pengesahan Dekan FKI UMS.',
             'statistics_data' => [

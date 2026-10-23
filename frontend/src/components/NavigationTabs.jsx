@@ -53,9 +53,9 @@ export default function NavigationTabs({ activeTab, setActiveTab }) {
     },
     {
       id: 'reports',
-      label: 'Versi & Laporan',
+      label: 'Laporan Monev Mutu',
       icon: FileText,
-      desc: 'Generate PDF/Excel Periode',
+      desc: 'Dokumen Cetak PDF/Excel',
     },
   ];
 
