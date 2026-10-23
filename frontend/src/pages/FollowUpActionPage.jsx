@@ -43,7 +43,7 @@ export default function FollowUpActionPage({ selectedEvalForRtl }) {
     progress_notes: '',
   });
 
-  // Verification Modal State (Dekanat / GJM)
+  // Verification Modal State (Dekanat / GPM)
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [verifyingRtl, setVerifyingRtl] = useState(null);
   const [verifyFeedback, setVerifyFeedback] = useState('');
@@ -250,7 +250,7 @@ export default function FollowUpActionPage({ selectedEvalForRtl }) {
           className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
         >
           <option value="all">Semua Program Studi / Unit</option>
-          <option value="Fakultas FKI">Fakultas FKI (Dekanat/GJM)</option>
+          <option value="Fakultas FKI">Fakultas FKI (Dekanat/GPM)</option>
           <option value="S1 Teknik Informatika">S1 Teknik Informatika</option>
           <option value="S1 Ilmu Komunikasi">S1 Ilmu Komunikasi</option>
           <option value="S1 Sistem Informasi">S1 Sistem Informasi</option>
@@ -432,7 +432,7 @@ export default function FollowUpActionPage({ selectedEvalForRtl }) {
                     onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
                   >
-                    <option value="Fakultas FKI">Fakultas FKI (Dekanat/GJM)</option>
+                    <option value="Fakultas FKI">Fakultas FKI (Dekanat/GPM)</option>
                     <option value="S1 Teknik Informatika">S1 Teknik Informatika</option>
                     <option value="S1 Ilmu Komunikasi">S1 Ilmu Komunikasi</option>
                     <option value="S1 Sistem Informasi">S1 Sistem Informasi</option>
@@ -547,7 +547,7 @@ export default function FollowUpActionPage({ selectedEvalForRtl }) {
         </div>
       )}
 
-      {/* Modal Verifikasi Dekanat / GJM */}
+      {/* Modal Verifikasi Dekanat / GPM */}
       {isVerifyModalOpen && verifyingRtl && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95">

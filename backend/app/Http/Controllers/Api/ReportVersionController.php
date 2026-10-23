@@ -41,7 +41,7 @@ class ReportVersionController extends Controller
             'version_tag' => 'nullable|string',
             'title' => 'required|string',
             'summary' => 'nullable|string',
-            'status' => 'required|in:draft,diajukan_ke_gjm,disahkan_dekan,arsip',
+            'status' => 'required|in:draft,diajukan_ke_gjm,diajukan_ke_gpm,disahkan_dekan,arsip',
         ]);
 
         if (empty($validated['version_tag'])) {
@@ -155,15 +155,17 @@ class ReportVersionController extends Controller
                     'kop_line2' => 'PIMPINAN PUSAT MUHAMMADIYAH',
                     'university' => 'UNIVERSITAS MUHAMMADIYAH SURAKARTA',
                     'faculty' => 'FAKULTAS KOMUNIKASI DAN INFORMATIKA',
-                    'sub_unit' => 'GUGUS KENDALI MUTU (GKM)',
+                    'sub_unit' => 'GUGUS PENJAMINAN MUTU (GPM) FKI',
+                    'university_qa_body' => 'Badan Penjaminan Mutu (BPM) UMS',
+                    'prodi_qa_unit' => 'Unit Penjaminan Mutu (UPM) Program Studi',
                     'address' => 'Gedung FKI Kampus II UMS, Jl. A. Yani Tromol Pos 1 Pabelan, Kartasura, Sukoharjo, Jawa Tengah 57162',
                     'phone' => 'Telp: (0271) 717417 Ext. 2307, Fax: (0271) 715448',
                     'website' => 'https://fki.ums.ac.id',
                     'email' => 'fki@ums.ac.id',
                     'dekan_name' => 'Dr. Ir. Endah Sudarmilah, S.T., M.Eng.',
                     'dekan_nidn' => '0620057401',
-                    'gkm_chair_name' => 'Dr. Fajar Suryawan, S.T., M.Eng.Sc.',
-                    'gkm_chair_nidn' => '0612057701',
+                    'gpm_chair_name' => 'Dr. Fajar Suryawan, S.T., M.Eng.Sc.',
+                    'gpm_chair_nidn' => '0612057701',
                 ]
             ]
         ]);
@@ -174,7 +176,7 @@ class ReportVersionController extends Controller
         $report = ReportVersion::findOrFail($id);
 
         $validated = $request->validate([
-            'status' => 'required|in:draft,diajukan_ke_gjm,disahkan_dekan,arsip',
+            'status' => 'required|in:draft,diajukan_ke_gjm,diajukan_ke_gpm,disahkan_dekan,arsip',
             'signed_by_name' => 'nullable|string',
         ]);
 

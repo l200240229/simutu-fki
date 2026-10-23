@@ -53,7 +53,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Maryam, S.Kom., M.Eng.',
             'email' => 'maryam@ums.ac.id',
             'password' => Hash::make('password'),
-            'role' => 'dosen', // Dosen Teknik Informatika & Tim GJM FKI
+            'role' => 'dosen', // Dosen Teknik Informatika & Tim GPM FKI
             'unit' => 'S1 Teknik Informatika',
             'nip_nidn' => '0622109004',
             'phone' => '081398765432',
@@ -395,7 +395,7 @@ class DatabaseSeeder extends Seeder
             'unit' => 'S1 Teknik Informatika',
             'title' => 'Workshop Coaching Rubrik Asesmen OBE untuk Dosen Pengampu',
             'findings_root_cause' => 'Meskipun skor rerata EDOM tinggi (3.76), rubrik umpan balik tugas pemrograman perlu diseragamkan antar-dosen paralel.',
-            'action_plan' => 'Menyelenggarakan klinik rubrik OBE bersama GJM FKI di Learning Management System.',
+            'action_plan' => 'Menyelenggarakan klinik rubrik OBE bersama GPM FKI di Learning Management System.',
             'pic' => 'Dedi Gunawan, S.T., M.Sc., Ph.D. (Kaprodi TI)',
             'target_completion_date' => '2026-11-15',
             'status' => 'terverifikasi',
@@ -470,7 +470,7 @@ class DatabaseSeeder extends Seeder
             'academic_period_id' => $periodGasal26->id,
             'unit' => 'Fakultas FKI',
             'report_type' => 'Monev Pembelajaran',
-            'version_tag' => 'DOK-MONEV-2026/GKM-01',
+            'version_tag' => 'DOK-MONEV-2026/GPM-01',
             'title' => 'Laporan Monitoring & Evaluasi Mutu Pembelajaran Semester Gasal 2026/2027',
             'summary' => 'Laporan komprehensif capaian 6 Program Studi FKI (S1 Informatika, S1 Ilkom, S1 SI, S1 AI, S2 Magister, S3 Doktor) pada semester berjalan.',
             'statistics_data' => [
@@ -488,7 +488,7 @@ class DatabaseSeeder extends Seeder
             'academic_period_id' => $periodGenap25->id,
             'unit' => 'Fakultas FKI',
             'report_type' => 'Audit Mutu Internal (AMI)',
-            'version_tag' => 'DOK-AMI-2026/GKM-02',
+            'version_tag' => 'DOK-AMI-2026/GPM-02',
             'title' => 'Laporan Akhir Audit Mutu Internal & Tindak Lanjut FKI UMS TA 2025/2026',
             'summary' => 'Dokumen resmi hasil audit mutu internal komprehensif 6 Program Studi FKI UMS dan penandatanganan pengesahan Dekan FKI UMS.',
             'statistics_data' => [

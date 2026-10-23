@@ -223,7 +223,7 @@ export default function EvaluationDataPage({ setActiveTab, setSelectedEvalForRtl
           className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
         >
           <option value="all">Semua Program Studi / Unit</option>
-          <option value="Fakultas FKI">Fakultas FKI (Dekanat/GJM)</option>
+          <option value="Fakultas FKI">Fakultas FKI (Dekanat/GPM)</option>
           <option value="S1 Teknik Informatika">S1 Teknik Informatika</option>
           <option value="S1 Ilmu Komunikasi">S1 Ilmu Komunikasi</option>
           <option value="S1 Sistem Informasi">S1 Sistem Informasi</option>
@@ -456,7 +456,7 @@ export default function EvaluationDataPage({ setActiveTab, setSelectedEvalForRtl
                     onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
                   >
-                    <option value="Fakultas FKI">Fakultas FKI (Dekanat/GJM)</option>
+                    <option value="Fakultas FKI">Fakultas FKI (Dekanat/GPM)</option>
                     <option value="S1 Teknik Informatika">S1 Teknik Informatika</option>
                     <option value="S1 Ilmu Komunikasi">S1 Ilmu Komunikasi</option>
                     <option value="S1 Sistem Informasi">S1 Sistem Informasi</option>

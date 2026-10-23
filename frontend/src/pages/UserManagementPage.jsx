@@ -201,7 +201,7 @@ export default function UserManagementPage() {
   const formatRoleLabel = (role) => {
     switch (role) {
       case 'admin': return 'Super Admin FKI';
-      case 'fki_leader': return 'Dekanat / GJM FKI';
+      case 'fki_leader': return 'Dekanat / GPM FKI';
       case 'prodi_leader': return 'Pimpinan Prodi';
       case 'auditor': return 'Auditor Mutu (AMI)';
       case 'dosen': return 'Dosen Pengampu';
@@ -287,7 +287,7 @@ export default function UserManagementPage() {
           >
             <option value="all">Semua Peran (Role)</option>
             <option value="admin">Super Admin FKI</option>
-            <option value="fki_leader">Dekanat / GJM FKI</option>
+            <option value="fki_leader">Dekanat / GPM FKI</option>
             <option value="prodi_leader">Pimpinan Prodi (Kaprodi/Sekprodi)</option>
             <option value="auditor">Auditor Mutu Internal</option>
             <option value="dosen">Dosen Pengampu</option>
@@ -305,7 +305,7 @@ export default function UserManagementPage() {
             className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:outline-hidden focus:ring-2 focus:ring-[#045cb4]/30 bg-white"
           >
             <option value="all">Semua Unit / Fakultas / Prodi</option>
-            <option value="Fakultas FKI">Fakultas FKI (Dekanat/GJM)</option>
+            <option value="Fakultas FKI">Fakultas FKI (Dekanat/GPM)</option>
             <option value="S1 Teknik Informatika">S1 Teknik Informatika</option>
             <option value="S1 Ilmu Komunikasi">S1 Ilmu Komunikasi</option>
             <option value="S1 Sistem Informasi">S1 Sistem Informasi</option>
@@ -540,7 +540,7 @@ export default function UserManagementPage() {
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
                   >
                     <option value="admin">Super Admin FKI</option>
-                    <option value="fki_leader">Dekanat / GJM FKI</option>
+                    <option value="fki_leader">Dekanat / GPM FKI</option>
                     <option value="prodi_leader">Pimpinan Prodi (Kaprodi)</option>
                     <option value="auditor">Auditor Mutu Internal (AMI)</option>
                     <option value="dosen">Dosen Pengampu</option>
@@ -553,7 +553,7 @@ export default function UserManagementPage() {
                     onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
                   >
-                    <option value="Fakultas FKI">Fakultas FKI (Dekanat/GJM)</option>
+                    <option value="Fakultas FKI">Fakultas FKI (Dekanat/GPM)</option>
                     <option value="S1 Teknik Informatika">S1 Teknik Informatika</option>
                     <option value="S1 Ilmu Komunikasi">S1 Ilmu Komunikasi</option>
                     <option value="S1 Sistem Informasi">S1 Sistem Informasi</option>

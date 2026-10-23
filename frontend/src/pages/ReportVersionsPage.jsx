@@ -178,7 +178,7 @@ export default function ReportVersionsPage() {
             </h1>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Arsip dokumen resmi Gugus Kendali Mutu (GKM) FKI UMS, pengesahan Dekan, evaluasi PBM 6 prodi, dan ekspor berkas cetak (PDF/Excel).
+            Arsip dokumen resmi Gugus Penjaminan Mutu (GPM) FKI UMS, pengesahan Dekan, evaluasi PBM 6 prodi, dan ekspor berkas cetak (PDF/Excel).
           </p>
         </div>
 
@@ -215,11 +215,15 @@ export default function ReportVersionsPage() {
                   <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap ${
                     item.status === 'disahkan_dekan'
                       ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                      : item.status === 'diajukan_ke_gjm'
+                      : item.status === 'diajukan_ke_gjm' || item.status === 'diajukan_ke_gpm'
                       ? 'bg-blue-100 text-blue-800 border-blue-200'
                       : 'bg-amber-100 text-amber-800 border-amber-200'
                   }`}>
-                    {item.status === 'disahkan_dekan' ? 'DISAHKAN DEKAN' : item.status.replace(/_/g, ' ').toUpperCase()}
+                    {item.status === 'disahkan_dekan' 
+                      ? 'DISAHKAN DEKAN' 
+                      : (item.status === 'diajukan_ke_gjm' || item.status === 'diajukan_ke_gpm') 
+                      ? 'DIAJUKAN KE GPM' 
+                      : item.status.replace(/_/g, ' ').toUpperCase()}
                   </span>
                 </div>
 
@@ -468,7 +472,7 @@ export default function ReportVersionsPage() {
                           FAKULTAS KOMUNIKASI DAN INFORMATIKA
                         </div>
                         <div className="text-[11px] font-bold text-amber-600 uppercase tracking-wider">
-                          GUGUS KENDALI MUTU (GKM) FKI
+                          GUGUS PENJAMINAN MUTU (GPM) FKI
                         </div>
                         <div className="text-[9.5px] text-slate-500 mt-1">
                           Gedung FKI Kampus II UMS, Jl. A. Yani Tromol Pos 1 Pabelan, Kartasura, Sukoharjo, Jawa Tengah 57162
@@ -515,7 +519,7 @@ export default function ReportVersionsPage() {
                       <div className="space-y-1 pt-2 text-slate-700 border-t border-slate-200/80 max-w-md mx-auto">
                         <div className="text-xs font-semibold text-slate-500">Tim Penyusun:</div>
                         <div className="font-bold text-xs text-slate-800">
-                          Gugus Kendali Mutu (GKM) FKI UMS bersama Pimpinan 6 Program Studi
+                          Gugus Penjaminan Mutu (GPM) FKI UMS bersama Unit Penjaminan Mutu (UPM) Prodi
                         </div>
                         <div className="text-[11px] text-slate-500 mt-2">Tahun Penyusunan: 2026</div>
                       </div>
@@ -533,14 +537,14 @@ export default function ReportVersionsPage() {
                       </p>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 text-center">
-                        {/* Pengesahan Ketua GKM */}
+                        {/* Pengesahan Ketua GPM */}
                         <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
                           <div className="text-[11px] text-slate-500">Diverifikasi oleh:</div>
-                          <div className="font-bold text-slate-800">Ketua Gugus Kendali Mutu (GKM)</div>
+                          <div className="font-bold text-slate-800">Ketua Gugus Penjaminan Mutu (GPM)</div>
                           <div className="text-[11px] text-slate-600">FKI UMS</div>
                           <div className="py-2">
                             <span className="inline-block px-2.5 py-1 bg-blue-100 text-[#045cb4] rounded font-bold text-[10px]">
-                              ✓ TELAH DIVERIFIKASI GKM
+                              ✓ TELAH DIVERIFIKASI GPM FKI
                             </span>
                           </div>
                           <div className="font-bold text-[#002b66]">Dr. Fajar Suryawan, S.T., M.Eng.Sc.</div>
@@ -582,7 +586,7 @@ export default function ReportVersionsPage() {
                         Puji syukur senantiasa kita panjatkan ke hadirat Allah SWT atas rahmat dan karunia-Nya, sehingga Dokumen Laporan Monitoring dan Evaluasi (Monev) Mutu Pembelajaran Fakultas Komunikasi dan Informatika (FKI) Universitas Muhammadiyah Surakarta untuk {previewData.report.academic_period?.name || 'Semester Gasal 2026/2027'} ini dapat diselesaikan dengan baik.
                       </p>
                       <p className="text-slate-700 leading-relaxed text-[11.5px]">
-                        Laporan ini disusun oleh Gugus Kendali Mutu (GKM) FKI UMS bersama para pimpinan Program Studi (S1 Teknik Informatika, S1 Ilmu Komunikasi, S1 Sistem Informasi, S1 Kecerdasan Buatan (AI), S2 Magister Informatika, dan S3 Doktor Informatika) sebagai bagian integral dari siklus Sistem Penjaminan Mutu Internal (SPMI) berbasis PPEPP (Penetapan, Pelaksanaan, Evaluasi, Pengendalian, dan Peningkatan).
+                        Laporan ini disusun oleh Gugus Penjaminan Mutu (GPM) FKI UMS bersama Unit Penjaminan Mutu (UPM) Program Studi (S1 Teknik Informatika, S1 Ilmu Komunikasi, S1 Sistem Informasi, S1 Kecerdasan Buatan (AI), S2 Magister Informatika, dan S3 Doktor Informatika) sebagai bagian integral dari siklus Sistem Penjaminan Mutu Internal (SPMI) berbasis PPEPP (Penetapan, Pelaksanaan, Evaluasi, Pengendalian, dan Peningkatan) di bawah koordinasi Badan Penjaminan Mutu (BPM) UMS.
                       </p>
                       <p className="text-slate-700 leading-relaxed text-[11.5px]">
                         Melalui instrumen ini, keterlaksanaan 16 sesi tatap muka RPS, hasil evaluasi kuesioner mahasiswa (EDOM), keaktifan platform pembelajaran daring UMS (Schoology/OpenLearning/Moodle), serta kondisi sarana prasarana dievaluasi secara komprehensif. Hasil dari laporan ini menjadi rujukan utama dalam pelaksanaan Rapat Tinjauan Manajemen (RTM) dan perumusan Rencana Tindak Lanjut (RTL) demi peningkatan mutu pendidikan yang berkelanjutan di FKI UMS.
@@ -635,7 +639,7 @@ export default function ReportVersionsPage() {
                         <ul className="list-disc list-inside space-y-1 text-slate-700 text-[11.5px]">
                           <li><strong>Pengisian Kuesioner EDOM:</strong> Kuesioner Evaluasi Dosen oleh Mahasiswa yang diisi secara daring melalui portal akademik UMS.</li>
                           <li><strong>Rekapitulasi Sistem Evalums / STAR UMS:</strong> Pencatatan presensi digital kehadiran dosen dan mahasiswa di setiap pertemuan perkuliahan.</li>
-                          <li><strong>Audit Dokumen RPS dan Kontrak Kuliah:</strong> Verifikasi kurikulum Outcome-Based Education (OBE) oleh Gugus Kendali Mutu FKI.</li>
+                          <li><strong>Audit Dokumen RPS dan Kontrak Kuliah:</strong> Verifikasi kurikulum Outcome-Based Education (OBE) oleh GPM Fakultas & UPM Prodi.</li>
                         </ul>
                       </div>
 
@@ -831,7 +835,7 @@ export default function ReportVersionsPage() {
                             </thead>
                             <tbody className="divide-y divide-slate-100">
                               {[
-                                { title: 'Pembinaan Dosen & Remediasi EDOM', plan: 'Pendampingan micro-teaching pedagogik bagi dosen dengan masukan mahasiswa', pic: 'Kaprodi & GKM FKI', status: 'PROSES' },
+                                { title: 'Pembinaan Dosen & Remediasi EDOM', plan: 'Pendampingan micro-teaching pedagogik bagi dosen dengan masukan mahasiswa', pic: 'Kaprodi & GPM FKI', status: 'PROSES' },
                                 { title: 'Perbaikan Fasilitas Lab Komputer', plan: 'Pengadaan upgrade RAM PC dan optimalisasi access point Wi-Fi Lab FKI', pic: 'Wakil Dekan II & Laboran', status: 'SELESAI' },
                                 { title: 'Penguatan Koordinasi Dosen & Laboran', plan: 'Briefing mingguan modul praktikum dan penyelarasan rubrik asesmen OBE', pic: 'Tim Lab & Dosen PJMK', status: 'SELESAI' },
                               ].map((rtl, idx) => (

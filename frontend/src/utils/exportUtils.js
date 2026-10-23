@@ -27,7 +27,7 @@ const drawOfficialLetterhead = (doc, pageWidth) => {
 
   doc.setFontSize(9.5);
   doc.setTextColor(245, 137, 14);
-  doc.text('GUGUS KENDALI MUTU (GKM) FKI', pageWidth / 2, 34, { align: 'center' });
+  doc.text('GUGUS PENJAMINAN MUTU (GPM) FKI', pageWidth / 2, 34, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
@@ -134,7 +134,7 @@ export const exportReportToPdf = (report, evaluations = [], followUps = [], lect
   doc.text('Tim Penyusun:', pageWidth / 2, 218, { align: 'center' });
   doc.setFontSize(10);
   doc.setTextColor(0, 43, 102);
-  doc.text('Gugus Kendali Mutu (GKM) FKI UMS & Pimpinan Program Studi', pageWidth / 2, 224, { align: 'center' });
+  doc.text('Gugus Penjaminan Mutu (GPM) FKI UMS & UPM Program Studi', pageWidth / 2, 224, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
@@ -167,7 +167,7 @@ export const exportReportToPdf = (report, evaluations = [], followUps = [], lect
     ['Judul Dokumen', `Laporan Monitoring dan Evaluasi (Monev) Mutu Pembelajaran ${periodName}`],
     ['Unit Kerja', 'Fakultas Komunikasi dan Informatika (FKI) - UMS'],
     ['Cakupan Program Studi', 'S1 Teknik Informatika, S1 Ilmu Komunikasi, S1 Sistem Informasi,\nS1 Kecerdasan Buatan (AI), S2 Magister Informatika, S3 Doktor Informatika'],
-    ['Penyusun', 'Gugus Kendali Mutu (GKM) FKI UMS bersama Pimpinan Program Studi'],
+    ['Penyusun', 'Gugus Penjaminan Mutu (GPM) FKI UMS & Unit Penjaminan Mutu (UPM) Prodi'],
     ['Tanggal Pengesahan', new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })],
   ];
 
@@ -183,16 +183,16 @@ export const exportReportToPdf = (report, evaluations = [], followUps = [], lect
     margin: { left: 14, right: 14 },
   });
 
-  // Tanda Tangan Pengesahan Ganda (Dekan & Ketua GKM)
+  // Tanda Tangan Pengesahan Ganda (Dekan & Ketua GPM)
   const signY = doc.lastAutoTable.finalY + 8;
   doc.setFontSize(8);
   doc.setTextColor(71, 85, 105);
   doc.text('Mengetahui dan Mengesahkan,', 14, signY);
 
-  // Kolom Kiri: Ketua GKM
+  // Kolom Kiri: Ketua GPM
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(0, 43, 102);
-  doc.text('Ketua Gugus Kendali Mutu (GKM),', 25, signY + 6);
+  doc.text('Ketua Gugus Penjaminan Mutu (GPM),', 25, signY + 6);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(100, 116, 139);
   doc.text('Fakultas Komunikasi & Informatika UMS', 25, signY + 10);
@@ -201,7 +201,7 @@ export const exportReportToPdf = (report, evaluations = [], followUps = [], lect
   doc.roundedRect(25, signY + 13, 50, 14, 1.5, 1.5, 'F');
   doc.setFontSize(7);
   doc.setTextColor(4, 92, 180);
-  doc.text('✓ TELAH DIVERIFIKASI GKM', 27, signY + 19);
+  doc.text('✓ TELAH DIVERIFIKASI GPM', 27, signY + 19);
   doc.text('SIKLUS PPEPP SPMI FKI', 27, signY + 23);
 
   doc.setFont('helvetica', 'bold');
@@ -251,7 +251,7 @@ export const exportReportToPdf = (report, evaluations = [], followUps = [], lect
 
   const kataPengantarText = 
     `Puji syukur kita panjatkan ke hadirat Allah SWT atas tersusunnya Laporan Monitoring dan Evaluasi (Monev) Mutu Pembelajaran Fakultas Komunikasi dan Informatika (FKI) Universitas Muhammadiyah Surakarta untuk ${periodName}.\n\n` +
-    `Laporan ini disusun oleh Gugus Kendali Mutu (GKM) FKI UMS berkolaborasi dengan pimpinan Program Studi (S1 Teknik Informatika, S1 Ilmu Komunikasi, S1 Sistem Informasi, S1 Kecerdasan Buatan (AI), S2 Magister Informatika, dan S3 Doktor Informatika). Dokumen ini berfungsi sebagai instrumen refleksi sekaligus pemenuhan siklus Sistem Penjaminan Mutu Internal (SPMI) berbasis PPEPP (Penetapan, Pelaksanaan, Evaluasi, Pengendalian, dan Peningkatan) di lingkungan UMS.\n\n` +
+    `Laporan ini disusun oleh Gugus Penjaminan Mutu (GPM) FKI UMS berkolaborasi dengan Unit Penjaminan Mutu (UPM) Program Studi (S1 Teknik Informatika, S1 Ilmu Komunikasi, S1 Sistem Informasi, S1 Kecerdasan Buatan (AI), S2 Magister Informatika, dan S3 Doktor Informatika). Dokumen ini berfungsi sebagai instrumen refleksi sekaligus pemenuhan siklus Sistem Penjaminan Mutu Internal (SPMI) berbasis PPEPP (Penetapan, Pelaksanaan, Evaluasi, Pengendalian, dan Peningkatan) di bawah koordinasi Badan Penjaminan Mutu (BPM) UMS.\n\n` +
     `Melalui monev ini, fakultas memotret keterlaksanaan 16 sesi tatap muka RPS, hasil evaluasi kuesioner mahasiswa (EDOM), pemanfaatan platform pembelajaran daring e-learning UMS, hingga identifikasi hambatan teknis sarana prasarana. Temuan dokumen ini menjadi landasan strategis pada agenda Rapat Tinjauan Manajemen (RTM) serta perumusan Rencana Tindak Lanjut (RTL) yang terukur demi mewujudkan keunggulan akademik berkelanjutan.`;
 
   const splitKataPengantar = doc.splitTextToSize(kataPengantarText, pageWidth - 28);
@@ -327,7 +327,7 @@ export const exportReportToPdf = (report, evaluations = [], followUps = [], lect
   const metodeData = [
     '1. Pengisian kuesioner EDOM (Evaluasi Dosen oleh Mahasiswa): Dilaksanakan daring melalui portal resmi UMS pada akhir semester.',
     '2. Rekapitulasi sistem Evalums / STAR UMS: Pencatatan presensi digital dosen dan mahasiswa pada setiap jadwal kuliah tatap muka & daring.',
-    '3. Audit Dokumen RPS dan Kontrak Kuliah: Verifikasi perangkat kurikulum berbasis OBE (Outcome-Based Education) oleh Gugus Kendali Mutu.'
+    '3. Audit Dokumen RPS dan Kontrak Kuliah: Verifikasi perangkat kurikulum berbasis OBE (Outcome-Based Education) oleh GPM Fakultas & UPM Prodi.'
   ];
   curY += 4;
   metodeData.forEach(m => {
@@ -339,7 +339,7 @@ export const exportReportToPdf = (report, evaluations = [], followUps = [], lect
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(4, 92, 180);
-  doc.text('2.2 Lima Indikator Penilaian Utama (Sesuai Pedoman GKM FKI UMS)', 14, curY);
+  doc.text('2.2 Lima Indikator Penilaian Utama (Sesuai Standar GPM FKI UMS)', 14, curY);
 
   const indikatorTable = [
     ['1', 'Tingkat Kehadiran Dosen & Mahasiswa', 'Realisasi presensi tatap muka terintegrasi STAR UMS', '≥ 95% Sesi Kuliah'],
@@ -572,7 +572,7 @@ export const exportReportToPdf = (report, evaluations = [], followUps = [], lect
 
   // Rencana Tindak Lanjut Resmi (Sesuai Gambar 4 & Data Database)
   const defaultRtlRows = [
-    ['1', 'Pembinaan Dosen & Remediasi Evaluasi EDOM', 'Pendampingan micro-teaching pedagogik bagi dosen dengan masukan mahasiswa', 'Kaprodi & GKM FKI', '2026-11-30', 'PROSES'],
+    ['1', 'Pembinaan Dosen & Remediasi Evaluasi EDOM', 'Pendampingan micro-teaching pedagogik bagi dosen dengan masukan mahasiswa', 'Kaprodi & GPM FKI', '2026-11-30', 'PROSES'],
     ['2', 'Perbaikan & Upgrade Fasilitas Lab Komputer', 'Pengadaan RAM tambahan dan optimalisasi access point Wi-Fi Lab FKI', 'Wakil Dekan II & Laboran', '2026-12-15', 'SELESAI'],
     ['3', 'Penguatan Koordinasi Dosen Pengampu & Asisten Lab', 'Penyusunan jadwal briefing mingguan dan standarisasi rubrik penilaian praktikum', 'Tim Lab & Dosen PJMK', '2026-11-15', 'SELESAI'],
   ];
@@ -629,7 +629,7 @@ export const exportReportToPdf = (report, evaluations = [], followUps = [], lect
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(100, 116, 139);
-  doc.text('Data autentik terintegrasi dari STAR UMS, Kuesioner EDOM Mahasiswa, dan Gugus Kendali Mutu FKI UMS.', 14, 58);
+  doc.text('Data autentik terintegrasi dari STAR UMS, Kuesioner EDOM Mahasiswa, dan Gugus Penjaminan Mutu (GPM) FKI UMS.', 14, 58);
 
   const lectureRows = (lectures.length > 0 ? lectures : []).slice(0, 30).map((l, idx) => [
     idx + 1,

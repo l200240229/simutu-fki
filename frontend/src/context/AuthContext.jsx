@@ -82,7 +82,7 @@ export const DEMO_ACCOUNTS = [
     email: 'maryam@ums.ac.id',
     unit: 'S1 Teknik Informatika',
     nip_nidn: '0622109004',
-    label: 'Dosen TI / Tim GJM FKI',
+    label: 'Dosen TI / Tim GPM FKI',
     badge: 'bg-teal-100 text-teal-800 border-teal-200'
   },
   {
@@ -97,7 +97,7 @@ export const DEMO_ACCOUNTS = [
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    // Default start as Maryam, S.Kom., M.Eng. (Dosen TI / Tim GJM FKI)
+    // Default start as Maryam, S.Kom., M.Eng. (Dosen TI / Tim GPM FKI)
     return DEMO_ACCOUNTS.find(a => a.email === 'maryam@ums.ac.id') || DEMO_ACCOUNTS[0];
   });
 

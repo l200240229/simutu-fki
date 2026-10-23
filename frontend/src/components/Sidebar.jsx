@@ -63,7 +63,7 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
       id: 'reports',
       label: 'Laporan Monev Mutu',
       icon: FileText,
-      badge: 'GKM FKI',
+      badge: 'GPM FKI',
       badgeColor: 'bg-blue-400/20 text-blue-200 border-blue-400/30',
     },
     {

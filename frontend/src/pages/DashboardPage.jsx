@@ -164,7 +164,7 @@ export default function DashboardPage({ setActiveTab }) {
       date: '01 - 15 Sept 2026',
       statusLabel: 'Selesai & Terverifikasi',
       statusClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      pic: 'GJM FKI & Kaprodi',
+      pic: 'GPM FKI & UPM Prodi',
     },
     {
       title: 'Monev Perkuliahan Tengah Semester & Keterisian STAR',
@@ -172,7 +172,7 @@ export default function DashboardPage({ setActiveTab }) {
       date: '20 Okt - 05 Nov 2026',
       statusLabel: 'Sedang Berjalan',
       statusClass: 'bg-amber-50 text-amber-800 border-amber-200',
-      pic: 'Tim Gugus Jaminan Mutu',
+      pic: 'Gugus Penjaminan Mutu (GPM)',
     },
     {
       title: 'Pelaksanaan Kuesioner Evaluasi Dosen Mahasiswa (EDOM)',
@@ -180,7 +180,7 @@ export default function DashboardPage({ setActiveTab }) {
       date: '10 - 24 Des 2026',
       statusLabel: 'Terjadwal',
       statusClass: 'bg-blue-50 text-blue-800 border-blue-200',
-      pic: 'LJM UMS & Dekanat',
+      pic: 'BPM UMS & Dekanat',
     },
     {
       title: 'Audit Mutu Internal (AMI) & Rapat Tinjauan Manajemen',
@@ -199,7 +199,7 @@ export default function DashboardPage({ setActiveTab }) {
         <div className="flex items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 font-bold text-[#002b66]">
             <ShieldCheck className="w-4 h-4 text-[#f5890e]" />
-            Gugus Jaminan Mutu (GJM)
+            Gugus Penjaminan Mutu (GPM) FKI
           </span>
           <span className="text-slate-300">•</span>
           <span className="font-semibold text-slate-700">{activePeriod?.name || 'Semester Gasal 2026/2027'}</span>
