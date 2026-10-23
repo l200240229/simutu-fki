@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
@@ -21,7 +21,14 @@ function MainLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isAddPeriodOpen, setIsAddPeriodOpen] = useState(false);
 
-  const { activePeriod, setActivePeriod, periods, setPeriods } = useAuth();
+  const { activePeriod, setActivePeriod, periods, setPeriods, user } = useAuth();
+  const canAccessApi = user?.role === 'admin' || user?.role === 'fki_leader' || user?.unit === 'Fakultas FKI';
+
+  useEffect(() => {
+    if (activeTab === 'integrations' && !canAccessApi) {
+      setActiveTab('dashboard');
+    }
+  }, [user, canAccessApi, activeTab]);
 
   const [newPeriodForm, setNewPeriodForm] = useState({
     code: '2026/2027-GASAL',
@@ -56,6 +63,7 @@ function MainLayout() {
       case 'users':
         return <UserManagementPage />;
       case 'integrations':
+        if (!canAccessApi) return <DashboardPage setActiveTab={setActiveTab} />;
         return <ApiIntegrationPage setActiveTab={setActiveTab} />;
       case 'lectures':
         return <ClassLecturesPage />;

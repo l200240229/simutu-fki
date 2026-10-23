@@ -28,7 +28,10 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
   const [showRoleDropdown, setShowRoleDropdown] = useState(false);
   const [showPeriodDropdown, setShowPeriodDropdown] = useState(false);
 
-  const navItems = [
+  // Akses menu Integrasi Data API hanya untuk level Sistem FKI & Admin FKI
+  const canAccessApi = user?.role === 'admin' || user?.role === 'fki_leader' || user?.unit === 'Fakultas FKI';
+
+  const allNavItems = [
     {
       id: 'dashboard',
       label: 'Dashboard Monev',
@@ -69,6 +72,7 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
       icon: Network,
       badge: 'Live',
       badgeColor: 'bg-emerald-400 text-slate-950 font-bold',
+      systemOnly: true, // Khusus Sistem FKI & Admin FKI
     },
     {
       id: 'users',
@@ -78,6 +82,8 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
       badgeColor: 'bg-blue-400/20 text-blue-200 border-blue-400/30',
     },
   ];
+
+  const navItems = allNavItems.filter(item => !item.systemOnly || canAccessApi);
 
   return (
     <>
