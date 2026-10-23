@@ -32,8 +32,8 @@ export default function DashboardPage({ setActiveTab }) {
   const [loading, setLoading] = useState(true);
   const [syncingId, setSyncingId] = useState(null);
 
-  // Akses fitur API Integrasi hanya untuk level Sistem FKI & Admin FKI
-  const canAccessApi = user?.role === 'admin' || user?.role === 'fki_leader' || user?.unit === 'Fakultas FKI';
+  // Akses fitur API Integrasi khusus untuk Admin IT & Sistem FKI saja
+  const canAccessApi = user?.role === 'admin';
 
   const loadDashboardData = async () => {
     setLoading(true);

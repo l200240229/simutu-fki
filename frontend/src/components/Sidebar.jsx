@@ -28,8 +28,8 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
   const [showRoleDropdown, setShowRoleDropdown] = useState(false);
   const [showPeriodDropdown, setShowPeriodDropdown] = useState(false);
 
-  // Akses menu Integrasi Data API hanya untuk level Sistem FKI & Admin FKI
-  const canAccessApi = user?.role === 'admin' || user?.role === 'fki_leader' || user?.unit === 'Fakultas FKI';
+  // Akses menu Integrasi Data API khusus untuk Admin IT & Sistem FKI saja
+  const canAccessApi = user?.role === 'admin';
 
   const allNavItems = [
     {

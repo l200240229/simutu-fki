@@ -22,7 +22,8 @@ function MainLayout() {
   const [isAddPeriodOpen, setIsAddPeriodOpen] = useState(false);
 
   const { activePeriod, setActivePeriod, periods, setPeriods, user } = useAuth();
-  const canAccessApi = user?.role === 'admin' || user?.role === 'fki_leader' || user?.unit === 'Fakultas FKI';
+  // Akses halaman Integrasi API khusus Admin IT & Sistem FKI saja
+  const canAccessApi = user?.role === 'admin';
 
   useEffect(() => {
     if (activeTab === 'integrations' && !canAccessApi) {
