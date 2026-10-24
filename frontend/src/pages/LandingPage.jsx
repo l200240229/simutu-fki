@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth, DEMO_ACCOUNTS } from '../context/AuthContext';
 import logoUms from '../assets/logo/logo-ums.png';
 import logoFki from '../assets/logo/logo-fki.png';
+import gedungFki from '../assets/gedung-fki.png';
 import heroStudent3d from '../assets/hero-student-3d.jpg';
 import ctaLaptopMockup from '../assets/cta-laptop-mockup.jpg';
 import { 
@@ -214,45 +215,68 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* 2. HERO SECTION RESMI UMS */}
-      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white pt-16 pb-24 sm:pt-20 sm:pb-32">
+      {/* 2. HERO SECTION RESMI UMS DENGAN GEDUNG FKI */}
+      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white pt-14 pb-20 sm:pt-16 sm:pb-28">
         {/* Subtle Background Glows */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#045cb4]/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#045cb4]/25 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-3xl">
-            {/* Pill Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold mb-5 shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>GUGUS PENJAMINAN MUTU (GPM) FKI UMS</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            
+            {/* Left Column: Heading, Badge, Subtitle & Buttons */}
+            <div className="lg:col-span-7 space-y-4">
+              {/* Pill Badge */}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold shadow-2xs">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>GUGUS PENJAMINAN MUTU (GPM) FKI UMS</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
+                Mengawal Keunggulan Pembelajaran & Budaya Mutu Berkelanjutan
+              </h1>
+
+              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-xl">
+                Portal terpadu evaluasi proses belajar mengajar (PBM), kuesioner EDOM mahasiswa, keterpenuhan 16 sesi RPS, dan rencana tindak lanjut (RTL) pada 6 program studi Fakultas Komunikasi dan Informatika UMS.
+              </p>
+
+              {/* Buttons */}
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => setIsLoginModalOpen(true)}
+                  className="px-6 py-3 bg-[#f5890e] hover:bg-amber-500 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-lg hover:shadow-xl transition-all flex items-center gap-2 cursor-pointer group"
+                >
+                  <span>Masuk ke Sistem Aplikasi</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </button>
+
+                <a
+                  href="#prodi"
+                  className="px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-colors flex items-center gap-2"
+                >
+                  <span>Jelajahi 6 Program Studi</span>
+                </a>
+              </div>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-white mb-5">
-              Mengawal Keunggulan Pembelajaran & Budaya Mutu Berkelanjutan
-            </h1>
+            {/* Right Column: Gedung FKI Illustration with directional shadow & ambient glow */}
+            <div className="lg:col-span-5 relative flex flex-col items-center justify-center pt-2 lg:pt-0">
+              {/* Directional backlight glow radiating behind the building */}
+              <div className="absolute w-64 sm:w-80 h-64 sm:h-80 bg-gradient-to-tr from-[#045cb4]/30 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
 
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-8 max-w-2xl">
-              Portal terpadu evaluasi proses belajar mengajar (PBM), kuesioner EDOM mahasiswa, keterpenuhan 16 sesi RPS, dan rencana tindak lanjut (RTL) pada 6 program studi Fakultas Komunikasi dan Informatika UMS.
-            </p>
-
-            {/* Buttons */}
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => setIsLoginModalOpen(true)}
-                className="px-6 py-3 bg-[#f5890e] hover:bg-amber-500 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-lg transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <span>Masuk ke Sistem Aplikasi</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <a
-                href="#prodi"
-                className="px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-colors flex items-center gap-2"
-              >
-                <span>Jelajahi 6 Program Studi</span>
-              </a>
+              {/* Building Image Container with directional shadow */}
+              <div className="relative z-10 group flex flex-col items-center">
+                <img 
+                  src={gedungFki} 
+                  alt="Gedung Fakultas Komunikasi dan Informatika UMS" 
+                  className="h-64 sm:h-80 lg:h-[390px] w-auto object-contain transition-transform duration-500 group-hover:scale-102 filter drop-shadow-[-16px_22px_28px_rgba(0,10,30,0.85)] drop-shadow-[0_0_25px_rgba(4,92,180,0.35)]"
+                />
+                
+                {/* Ground Pedestal Shadow */}
+                <div className="w-2/3 h-4 bg-black/60 blur-md rounded-full -mt-2"></div>
+              </div>
             </div>
+
           </div>
         </div>
       </section>
