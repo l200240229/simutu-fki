@@ -259,7 +259,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Column: Gedung FKI Diperbesar & Mepet Kanan (Mentok Sampai Bawah) */}
+            {/* Right Column: Gedung Induk Siti Walidah & Gedung FKI UMS (Mentok Sampai Bawah) */}
             <div className="lg:col-span-6 xl:col-span-6 relative flex items-end justify-center lg:justify-end self-end lg:-mr-4 xl:-mr-8">
               {/* Directional backlight glow radiating behind the building */}
               <div className="absolute bottom-10 right-0 w-80 sm:w-[450px] h-80 sm:h-[450px] bg-gradient-to-tr from-[#045cb4]/35 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
@@ -268,7 +268,7 @@ export default function LandingPage() {
               <div className="relative z-10 flex items-end justify-center lg:justify-end">
                 <img 
                   src={gedungFki} 
-                  alt="Gedung Fakultas Komunikasi dan Informatika UMS" 
+                  alt="Gedung Induk Siti Walidah dan Gedung Fakultas Komunikasi dan Informatika UMS" 
                   className="h-[380px] sm:h-[450px] lg:h-[510px] xl:h-[550px] w-auto object-contain object-bottom object-right -mb-1 block filter drop-shadow-[-18px_20px_28px_rgba(0,10,25,0.75)] drop-shadow-[0_0_28px_rgba(4,92,180,0.35)]"
                 />
               </div>
