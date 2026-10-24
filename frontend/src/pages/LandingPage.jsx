@@ -222,10 +222,10 @@ export default function LandingPage() {
         <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-end">
             
-            {/* Left Column: Heading, Badge, Subtitle & Buttons */}
-            <div className="lg:col-span-7 space-y-4 pb-12 sm:pb-16 lg:pb-20">
+            {/* Left Column: Heading, Badge, Subtitle & Buttons (Lebih dekat dengan gedung) */}
+            <div className="lg:col-span-6 xl:col-span-6 space-y-4 pb-10 sm:pb-14 lg:pb-16">
               {/* Pill Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -259,17 +259,17 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Column: Gedung FKI Mentok Sampai Bawah (Tenggelam di Balik Kartu Putih) */}
-            <div className="lg:col-span-5 relative flex items-end justify-center lg:justify-end self-end">
+            {/* Right Column: Gedung FKI Diperbesar & Mepet Kanan (Dekat Teks, Mentok Sampai Bawah) */}
+            <div className="lg:col-span-6 xl:col-span-6 relative flex items-end justify-center lg:justify-end self-end lg:-mr-4 xl:-mr-8">
               {/* Directional backlight glow radiating behind the building */}
-              <div className="absolute bottom-10 right-0 w-72 sm:w-96 h-72 sm:h-96 bg-gradient-to-tr from-[#045cb4]/35 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+              <div className="absolute bottom-10 right-0 w-80 sm:w-[450px] h-80 sm:h-[450px] bg-gradient-to-tr from-[#045cb4]/35 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
 
-              {/* Building Image Mentok Sampai Dasar Banner */}
+              {/* Building Image Diperbesar & Mepet Kanan */}
               <div className="relative z-10 flex items-end justify-center lg:justify-end">
                 <img 
                   src={gedungFki} 
                   alt="Gedung Fakultas Komunikasi dan Informatika UMS" 
-                  className="h-[360px] sm:h-[420px] lg:h-[470px] w-auto object-contain object-bottom -mb-1 block filter drop-shadow-[-16px_20px_25px_rgba(0,10,25,0.7)] drop-shadow-[0_0_25px_rgba(4,92,180,0.3)]"
+                  className="h-[380px] sm:h-[450px] lg:h-[510px] xl:h-[550px] w-auto object-contain object-bottom object-right -mb-1 block filter drop-shadow-[-18px_20px_28px_rgba(0,10,25,0.75)] drop-shadow-[0_0_28px_rgba(4,92,180,0.35)]"
                 />
               </div>
             </div>
