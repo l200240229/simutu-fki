@@ -222,10 +222,10 @@ export default function LandingPage() {
         <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
             
-            {/* Left Column: Heading, Badge, Subtitle & Buttons (Posisi Seimbang di Tengah/Atas) */}
-            <div className="lg:col-span-6 xl:col-span-6 space-y-5 self-center py-6 sm:py-10 lg:py-12">
+            {/* Left Column: Heading, Badge, Subtitle & Buttons (Dinaikkan ke Atas agar Seimbang) */}
+            <div className="lg:col-span-6 xl:col-span-6 space-y-4 pt-2 sm:pt-4 lg:pt-6 pb-12 sm:pb-16">
               {/* Pill Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5" />
