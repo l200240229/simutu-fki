@@ -216,23 +216,23 @@ export default function LandingPage() {
       </header>
 
       {/* 2. HERO SECTION RESMI UMS DENGAN GEDUNG FKI */}
-      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white pt-12 pb-24 sm:pt-16 sm:pb-32 lg:pb-36">
+      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white pt-10 pb-16 sm:pt-12 sm:pb-20">
         {/* Subtle Background Glows */}
-        <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-[#045cb4]/25 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#045cb4]/25 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
-            {/* Left Column: Heading, Badge, Subtitle & Buttons */}
-            <div className="lg:col-span-6 xl:col-span-6 space-y-5">
+            {/* Left Column: Heading, Badge, Subtitle & Buttons (Kompak & Padat) */}
+            <div className="lg:col-span-7 space-y-4">
               {/* Pill Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>GUGUS PENJAMINAN MUTU (GPM) FKI UMS</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
+              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-black tracking-tight leading-tight text-white">
                 Mengawal Keunggulan Pembelajaran & Budaya Mutu Berkelanjutan
               </h1>
 
@@ -241,10 +241,10 @@ export default function LandingPage() {
               </p>
 
               {/* Buttons */}
-              <div className="pt-2 flex flex-wrap items-center gap-3">
+              <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => setIsLoginModalOpen(true)}
-                  className="px-6 py-3.5 bg-[#f5890e] hover:bg-amber-500 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-lg hover:shadow-xl transition-all flex items-center gap-2 cursor-pointer group"
+                  className="px-5 py-2.5 sm:px-6 sm:py-3 bg-[#f5890e] hover:bg-amber-500 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-lg hover:shadow-xl transition-all flex items-center gap-2 cursor-pointer group"
                 >
                   <span>Masuk ke Sistem Aplikasi</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -252,28 +252,28 @@ export default function LandingPage() {
 
                 <a
                   href="#prodi"
-                  className="px-5 py-3.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-colors flex items-center gap-2"
+                  className="px-5 py-2.5 sm:px-5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-colors flex items-center gap-2"
                 >
                   <span>Jelajahi 6 Program Studi</span>
                 </a>
               </div>
             </div>
 
-            {/* Right Column: Gedung FKI Mega Illustration with Directional Shadow & Dramatic Backlight */}
-            <div className="lg:col-span-6 xl:col-span-6 relative flex flex-col items-center lg:items-end justify-center pt-6 lg:pt-0">
-              {/* Directional dramatic backlight glow radiating behind the building */}
-              <div className="absolute -top-10 -right-10 w-[380px] sm:w-[480px] lg:w-[560px] h-[380px] sm:h-[480px] lg:h-[560px] bg-gradient-to-tr from-[#045cb4]/45 via-sky-400/25 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+            {/* Right Column: Gedung FKI Dizoom Langsung (Tanpa Mempertinggi Banner) */}
+            <div className="lg:col-span-5 relative flex flex-col items-center lg:items-end justify-center h-[300px] sm:h-[350px] lg:h-[380px] overflow-visible">
+              {/* Directional backlight glow radiating behind the building */}
+              <div className="absolute w-72 sm:w-96 h-72 sm:h-96 bg-gradient-to-tr from-[#045cb4]/40 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
 
-              {/* Building Image Container with prominent scaling and deep directional shadow */}
-              <div className="relative z-10 group flex flex-col items-center lg:items-end">
+              {/* Building Image Container with Direct Zoom (Scale) */}
+              <div className="relative z-10 flex flex-col items-center lg:items-end">
                 <img 
                   src={gedungFki} 
                   alt="Gedung Fakultas Komunikasi dan Informatika UMS" 
-                  className="h-80 sm:h-[440px] md:h-[500px] lg:h-[540px] xl:h-[600px] w-auto object-contain transition-transform duration-500 group-hover:scale-102 filter drop-shadow-[-25px_30px_35px_rgba(0,10,25,0.92)] drop-shadow-[0_0_35px_rgba(4,92,180,0.45)]"
+                  className="h-[300px] sm:h-[350px] lg:h-[380px] w-auto object-contain transform scale-120 sm:scale-130 lg:scale-140 origin-bottom lg:origin-bottom-right transition-transform duration-300 filter drop-shadow-[-20px_24px_30px_rgba(0,10,25,0.9)] drop-shadow-[0_0_30px_rgba(4,92,180,0.4)]"
                 />
                 
-                {/* Large Ground Pedestal Shadow */}
-                <div className="w-4/5 h-6 bg-black/70 blur-xl rounded-full -mt-4"></div>
+                {/* Ground Pedestal Shadow */}
+                <div className="w-3/4 h-4 bg-black/60 blur-md rounded-full -mt-2"></div>
               </div>
             </div>
 
@@ -282,7 +282,7 @@ export default function LandingPage() {
       </section>
 
       {/* 3. METRICS INDIKATOR RESMI (Clean, Floating & Profesional Tanpa Unsur AI) */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-16 relative z-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-12 relative z-20">
         <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-xl shadow-slate-900/10 border border-slate-100 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           
           {/* Stat 1: 6 Program Studi */}
