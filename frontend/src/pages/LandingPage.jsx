@@ -175,39 +175,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-800 selection:bg-[#045cb4]/20 selection:text-[#002b66]">
-      {/* 1. TOP ANNOUNCEMENT BAR */}
-      <div className="bg-[#00173a] text-slate-300 text-[11px] py-1.5 px-4 border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-amber-400">UNIVERSITAS MUHAMMADIYAH SURAKARTA</span>
-            <span className="text-slate-500">•</span>
-            <span>FAKULTAS KOMUNIKASI DAN INFORMATIKA</span>
-          </div>
-          <div className="flex items-center gap-4 text-[10.5px]">
-            <a 
-              href="https://fki.ums.ac.id" 
-              target="_blank" 
-              rel="noreferrer" 
-              className="hover:text-amber-300 transition-colors flex items-center gap-1"
-            >
-              <span>Portal fki.ums.ac.id</span>
-              <ExternalLink className="w-3 h-3 text-slate-400" />
-            </a>
-            <span className="text-slate-600">|</span>
-            <a 
-              href="https://star.ums.ac.id" 
-              target="_blank" 
-              rel="noreferrer" 
-              className="hover:text-amber-300 transition-colors flex items-center gap-1"
-            >
-              <span>STAR UMS</span>
-              <ExternalLink className="w-3 h-3 text-slate-400" />
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. STICKY NAVBAR */}
+      {/* 1. STICKY NAVBAR RESMI UMS */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
           {/* Brand Logo & Name */}
@@ -246,8 +214,8 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* 3. HERO SECTION */}
-      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white py-16 sm:py-24">
+      {/* 2. HERO SECTION RESMI UMS */}
+      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white pt-16 pb-24 sm:pt-20 sm:pb-32">
         {/* Subtle Background Glows */}
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#045cb4]/20 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -255,7 +223,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-3xl">
             {/* Pill Badge */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold mb-5 shadow-2xs">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold mb-5 shadow-2xs">
               <Sparkles className="w-3.5 h-3.5" />
               <span>GUGUS PENJAMINAN MUTU (GPM) FKI UMS</span>
             </div>
@@ -286,40 +254,68 @@ export default function LandingPage() {
               </a>
             </div>
           </div>
-
-          {/* Quick Metrics Banner */}
-          <div className="mt-14 pt-8 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white/5 backdrop-blur-xs p-4 rounded-xl border border-white/10">
-              <div className="text-2xl sm:text-3xl font-black text-amber-400">6</div>
-              <div className="text-xs text-slate-300 mt-1 font-semibold">Program Studi</div>
-              <div className="text-[10px] text-slate-400 mt-0.5">Jenjang S1, S2, dan S3</div>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-xs p-4 rounded-xl border border-white/10">
-              <div className="text-2xl sm:text-3xl font-black text-emerald-400">64</div>
-              <div className="text-xs text-slate-300 mt-1 font-semibold">Dosen Pengampu</div>
-              <div className="text-[10px] text-slate-400 mt-0.5">Tervalidasi NIDN Resmi</div>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-xs p-4 rounded-xl border border-white/10">
-              <div className="text-2xl sm:text-3xl font-black text-blue-300">45+</div>
-              <div className="text-xs text-slate-300 mt-1 font-semibold">Kelas Perkuliahan</div>
-              <div className="text-[10px] text-slate-400 mt-0.5">16 Sesi RPS Terpenuhi</div>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-xs p-4 rounded-xl border border-white/10">
-              <div className="text-2xl sm:text-3xl font-black text-amber-300">90.9%</div>
-              <div className="text-xs text-slate-300 mt-1 font-semibold">Capaian Mutu FKI</div>
-              <div className="text-[10px] text-slate-400 mt-0.5">Siklus PPEPP Aktif</div>
-            </div>
-          </div>
         </div>
       </section>
+
+      {/* 3. METRICS INDIKATOR RESMI (Clean, Floating & Profesional Tanpa Unsur AI) */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-16 relative z-20">
+        <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-xl shadow-slate-900/10 border border-slate-100 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+          
+          {/* Stat 1: 6 Program Studi */}
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0284c7] flex items-center justify-center shrink-0">
+              <Users className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-black text-[#0b1b3d]">6</div>
+              <div className="text-xs font-bold text-slate-700">Program Studi</div>
+              <div className="text-[10.5px] text-slate-400">Jenjang S1, S2, & S3</div>
+            </div>
+          </div>
+
+          {/* Stat 2: 64 Dosen Pengampu */}
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <GraduationCap className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-black text-[#0b1b3d]">64</div>
+              <div className="text-xs font-bold text-slate-700">Dosen Pengampu</div>
+              <div className="text-[10.5px] text-slate-400">Tervalidasi NIDN Resmi</div>
+            </div>
+          </div>
+
+          {/* Stat 3: 45+ Kelas Perkuliahan */}
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#045cb4] flex items-center justify-center shrink-0">
+              <Calendar className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-black text-[#0b1b3d]">45+</div>
+              <div className="text-xs font-bold text-slate-700">Kelas Perkuliahan</div>
+              <div className="text-[10.5px] text-slate-400">16 Sesi RPS Terpenuhi</div>
+            </div>
+          </div>
+
+          {/* Stat 4: 90.9% Capaian Mutu */}
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <Award className="w-6 h-6 text-amber-600" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-black text-[#0b1b3d]">90.9%</div>
+              <div className="text-xs font-bold text-slate-700">Capaian Mutu FKI</div>
+              <div className="text-[10.5px] text-slate-400">Siklus PPEPP Aktif</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
 
       {/* ========================================================= */}
       {/* 4. SECTION: 6 PROGRAM STUDI CARDS GRID (Sesuai Layout)    */}
       {/* ========================================================= */}
-      <section id="prodi" className="py-20 sm:py-28 bg-white">
+      <section id="prodi" className="pt-16 pb-20 sm:pt-20 sm:pb-28 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Section Header (Centered Sesuai Referensi) */}
