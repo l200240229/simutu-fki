@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth, DEMO_ACCOUNTS } from '../context/AuthContext';
 import logoUms from '../assets/logo/logo-ums.png';
 import logoFki from '../assets/logo/logo-fki.png';
+import logoFkiWhiteBanner from '../assets/logo/logo-fki-white-banner.png';
 import gedungFki from '../assets/gedung-fki.png';
 import heroStudent3d from '../assets/hero-student-3d.jpg';
 import ctaLaptopMockup from '../assets/cta-laptop-mockup.jpg';
@@ -175,41 +176,45 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 selection:bg-[#045cb4]/20 selection:text-[#002b66]">
-      {/* 1. STICKY NAVBAR RESMI UMS */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 font-sans text-slate-800 selection:bg-[#045cb4]/20 selection:text-[#002b66]">
+      {/* 1. STICKY NAVBAR RESMI UMS (FKI Blue Theme & Official White Banner Logo) */}
+      <header className="sticky top-0 z-40 bg-[#001f4d]/95 backdrop-blur-md border-b border-white/10 shadow-md">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
           {/* Brand Logo & Name */}
-          <div className="flex items-center gap-3">
-            <img src={logoUms} alt="Logo UMS" className="h-10 w-auto object-contain shrink-0" />
-            <div className="h-8 w-px bg-slate-200 hidden sm:block"></div>
-            <img src={logoFki} alt="Logo FKI" className="h-9 w-auto object-contain shrink-0" />
-            <div className="hidden md:block">
-              <div className="font-black text-xs text-[#002b66] tracking-wide leading-tight">
-                FAKULTAS KOMUNIKASI & INFORMATIKA
-              </div>
-              <div className="text-[10px] text-[#045cb4] font-bold tracking-tight">
+          <div className="flex items-center gap-3.5 min-w-0 shrink">
+            <img 
+              src={logoFkiWhiteBanner} 
+              alt="Fakultas Komunikasi & Informatika UMS" 
+              className="h-7 sm:h-9 md:h-10 w-auto object-contain shrink-0" 
+            />
+            <div className="hidden xl:block h-7 w-px bg-white/20"></div>
+            <div className="hidden xl:block">
+              <div className="text-[10.5px] text-sky-200 font-bold tracking-tight leading-tight">
                 Sistem Penjaminan Mutu & Monev Pembelajaran (SPMI)
+              </div>
+              <div className="text-[9px] text-slate-300 font-medium">
+                Universitas Muhammadiyah Surakarta
               </div>
             </div>
           </div>
 
           {/* Navigation Links & Login CTA */}
-          <div className="flex items-center gap-4">
-            <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600">
-              <a href="#beranda" className="hover:text-[#045cb4] transition-colors">Beranda</a>
-              <a href="#prodi" className="hover:text-[#045cb4] transition-colors">6 Program Studi</a>
-              <a href="#spmi" className="hover:text-[#045cb4] transition-colors">Siklus PPEPP</a>
-              <a href="#indikator" className="hover:text-[#045cb4] transition-colors">Standar Mutu</a>
-              <a href="#tentang" className="hover:text-[#045cb4] transition-colors">Komitmen Dekanat</a>
+          <div className="flex items-center gap-4 shrink-0">
+            <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-xs font-semibold text-slate-200">
+              <a href="#beranda" className="px-3 py-1.5 rounded-lg text-white bg-white/10 hover:bg-white/15 transition-colors">Beranda</a>
+              <a href="#prodi" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">6 Program Studi</a>
+              <a href="#spmi" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">Siklus PPEPP</a>
+              <a href="#indikator" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">Standar Mutu</a>
+              <a href="#tentang" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">Komitmen Dekanat</a>
             </nav>
 
             <button
               onClick={() => setIsLoginModalOpen(true)}
-              className="px-4 py-2 bg-gradient-to-r from-[#002b66] to-[#045cb4] hover:from-[#001f4d] hover:to-[#002b66] text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer border border-[#045cb4]/30"
+              className="px-3 py-1.5 sm:px-4 sm:py-2 bg-[#f5890e] hover:bg-amber-500 text-slate-950 font-black text-xs rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer border border-amber-300/30 shrink-0 group"
             >
-              <LogIn className="w-3.5 h-3.5 text-amber-300" />
-              <span>Masuk ke Portal / Login</span>
+              <LogIn className="w-3.5 h-3.5 text-slate-950 group-hover:scale-110 transition-transform shrink-0" />
+              <span className="hidden sm:inline">Masuk ke Portal / Login</span>
+              <span className="sm:hidden font-bold">Masuk</span>
             </button>
           </div>
         </div>
@@ -262,18 +267,18 @@ export default function LandingPage() {
         </div>
 
         {/* Building Graphic: Mepet Pojok Kanan Bawah & Samping Kanan, Diperbesar */}
-        <div className="relative mt-2 sm:mt-4 lg:mt-0 lg:absolute lg:bottom-0 lg:right-0 z-10 flex items-end justify-end pointer-events-none select-none">
+        <div className="relative mt-2 sm:mt-4 lg:mt-0 lg:absolute lg:bottom-0 lg:right-0 z-10 flex items-end justify-end pointer-events-none select-none overflow-hidden lg:overflow-visible">
           <img 
             src={gedungFki} 
             alt="Gedung Induk Siti Walidah dan Gedung Fakultas Komunikasi dan Informatika UMS" 
-            className="h-[300px] sm:h-[380px] lg:h-[430px] xl:h-[500px] 2xl:h-[580px] w-auto max-w-[98vw] lg:max-w-[47vw] xl:max-w-[53vw] 2xl:max-w-[58vw] object-contain object-bottom object-right -mb-1 block filter drop-shadow-[-22px_22px_36px_rgba(0,10,25,0.85)] drop-shadow-[0_0_35px_rgba(4,92,180,0.35)]"
+            className="h-[220px] sm:h-[320px] lg:h-[430px] xl:h-[500px] 2xl:h-[580px] w-auto max-w-full lg:max-w-[47vw] xl:max-w-[53vw] 2xl:max-w-[58vw] object-contain object-bottom object-right -mb-1 block filter drop-shadow-[-22px_22px_36px_rgba(0,10,25,0.85)] drop-shadow-[0_0_35px_rgba(4,92,180,0.35)]"
           />
         </div>
       </section>
 
       {/* 3. METRICS INDIKATOR RESMI (Clean, Floating & Profesional Tanpa Unsur AI) */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-12 relative z-20">
-        <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-xl shadow-slate-900/10 border border-slate-100 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+        <div className="bg-white rounded-3xl p-5 sm:p-7 shadow-xl shadow-slate-900/10 border border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
           
           {/* Stat 1: 6 Program Studi */}
           <div className="flex items-center gap-3.5">
