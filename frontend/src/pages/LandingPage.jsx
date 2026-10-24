@@ -224,8 +224,8 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-end">
             
-            {/* Left Column: Heading, Badge, Subtitle & Buttons (Lebih dekat dengan gedung) */}
-            <div className="lg:col-span-6 xl:col-span-6 space-y-4 pb-10 sm:pb-14 lg:pb-16">
+            {/* Left Column: Heading, Badge, Subtitle & Buttons (Posisi Seimbang di Tengah/Atas) */}
+            <div className="lg:col-span-6 xl:col-span-6 space-y-5 self-center py-6 sm:py-10 lg:py-12">
               {/* Pill Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -241,10 +241,10 @@ export default function LandingPage() {
               </p>
 
               {/* Buttons */}
-              <div className="pt-1 flex flex-wrap items-center gap-3">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => setIsLoginModalOpen(true)}
-                  className="px-5 py-2.5 sm:px-6 sm:py-3 bg-[#f5890e] hover:bg-amber-500 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-lg hover:shadow-xl transition-all flex items-center gap-2 cursor-pointer group"
+                  className="px-5 py-2.5 sm:px-6 sm:py-3.5 bg-[#f5890e] hover:bg-amber-500 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-lg hover:shadow-xl transition-all flex items-center gap-2 cursor-pointer group"
                 >
                   <span>Masuk ke Sistem Aplikasi</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -252,14 +252,14 @@ export default function LandingPage() {
 
                 <a
                   href="#prodi"
-                  className="px-5 py-2.5 sm:px-5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-colors flex items-center gap-2"
+                  className="px-5 py-2.5 sm:px-5 sm:py-3.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-colors flex items-center gap-2"
                 >
                   <span>Jelajahi 6 Program Studi</span>
                 </a>
               </div>
             </div>
 
-            {/* Right Column: Gedung FKI Diperbesar & Mepet Kanan (Dekat Teks, Mentok Sampai Bawah) */}
+            {/* Right Column: Gedung FKI Diperbesar & Mepet Kanan (Mentok Sampai Bawah) */}
             <div className="lg:col-span-6 xl:col-span-6 relative flex items-end justify-center lg:justify-end self-end lg:-mr-4 xl:-mr-8">
               {/* Directional backlight glow radiating behind the building */}
               <div className="absolute bottom-10 right-0 w-80 sm:w-[450px] h-80 sm:h-[450px] bg-gradient-to-tr from-[#045cb4]/35 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
