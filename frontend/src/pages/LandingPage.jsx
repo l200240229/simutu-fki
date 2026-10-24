@@ -174,241 +174,152 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans text-slate-800 selection:bg-[#0284c7]/20 selection:text-[#002b66]">
-      {/* ========================================================= */}
-      {/* 1. CLEAN WHITE HEADER & NAVBAR (Sesuai Referensi)         */}
-      {/* ========================================================= */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-xs">
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 selection:bg-[#045cb4]/20 selection:text-[#002b66]">
+      {/* 1. TOP ANNOUNCEMENT BAR */}
+      <div className="bg-[#00173a] text-slate-300 text-[11px] py-1.5 px-4 border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-amber-400">UNIVERSITAS MUHAMMADIYAH SURAKARTA</span>
+            <span className="text-slate-500">•</span>
+            <span>FAKULTAS KOMUNIKASI DAN INFORMATIKA</span>
+          </div>
+          <div className="flex items-center gap-4 text-[10.5px]">
+            <a 
+              href="https://fki.ums.ac.id" 
+              target="_blank" 
+              rel="noreferrer" 
+              className="hover:text-amber-300 transition-colors flex items-center gap-1"
+            >
+              <span>Portal fki.ums.ac.id</span>
+              <ExternalLink className="w-3 h-3 text-slate-400" />
+            </a>
+            <span className="text-slate-600">|</span>
+            <a 
+              href="https://star.ums.ac.id" 
+              target="_blank" 
+              rel="noreferrer" 
+              className="hover:text-amber-300 transition-colors flex items-center gap-1"
+            >
+              <span>STAR UMS</span>
+              <ExternalLink className="w-3 h-3 text-slate-400" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. STICKY NAVBAR */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
-          {/* Logo Brand: UMS & FKI */}
+          {/* Brand Logo & Name */}
           <div className="flex items-center gap-3">
             <img src={logoUms} alt="Logo UMS" className="h-10 w-auto object-contain shrink-0" />
             <div className="h-8 w-px bg-slate-200 hidden sm:block"></div>
             <img src={logoFki} alt="Logo FKI" className="h-9 w-auto object-contain shrink-0" />
-            <div>
-              <div className="font-extrabold text-xs sm:text-sm text-[#0b1b3d] tracking-tight leading-tight">
+            <div className="hidden md:block">
+              <div className="font-black text-xs text-[#002b66] tracking-wide leading-tight">
                 FAKULTAS KOMUNIKASI & INFORMATIKA
               </div>
-              <div className="text-[10px] text-[#0284c7] font-semibold tracking-wide">
-                UNIVERSITAS MUHAMMADIYAH SURAKARTA
+              <div className="text-[10px] text-[#045cb4] font-bold tracking-tight">
+                Sistem Penjaminan Mutu & Monev Pembelajaran (SPMI)
               </div>
             </div>
           </div>
 
-          {/* Navigation Links (Center) */}
-          <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold text-slate-600">
-            <a href="#beranda" className="text-[#0284c7] hover:text-[#0369a1] transition-colors">
-              Beranda
-            </a>
-            <a href="#layanan" className="hover:text-[#0284c7] transition-colors">
-              Program Studi
-            </a>
-            <a href="#spmi" className="hover:text-[#0284c7] transition-colors">
-              Tata Kelola SPMI
-            </a>
-            <a href="#indikator" className="hover:text-[#0284c7] transition-colors">
-              Indikator Mutu
-            </a>
-            <a href="#tentang" className="hover:text-[#0284c7] transition-colors">
-              Komitmen Dekanat
-            </a>
-          </nav>
-
-          {/* Right Area: Phone badge & CTA Pill Button */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-600">
-              <div className="w-7 h-7 rounded-full bg-sky-50 text-[#0284c7] flex items-center justify-center">
-                <Phone className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-[11.5px]">+62 271 717417</span>
-            </div>
+          {/* Navigation Links & Login CTA */}
+          <div className="flex items-center gap-4">
+            <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600">
+              <a href="#beranda" className="hover:text-[#045cb4] transition-colors">Beranda</a>
+              <a href="#prodi" className="hover:text-[#045cb4] transition-colors">6 Program Studi</a>
+              <a href="#spmi" className="hover:text-[#045cb4] transition-colors">Siklus PPEPP</a>
+              <a href="#indikator" className="hover:text-[#045cb4] transition-colors">Standar Mutu</a>
+              <a href="#tentang" className="hover:text-[#045cb4] transition-colors">Komitmen Dekanat</a>
+            </nav>
 
             <button
               onClick={() => setIsLoginModalOpen(true)}
-              className="px-5 py-2.5 bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs rounded-full shadow-xs hover:shadow-md transition-all flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 bg-gradient-to-r from-[#002b66] to-[#045cb4] hover:from-[#001f4d] hover:to-[#002b66] text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer border border-[#045cb4]/30"
             >
-              <span>Masuk Portal</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <LogIn className="w-3.5 h-3.5 text-amber-300" />
+              <span>Masuk ke Portal / Login</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* ========================================================= */}
-      {/* 2. HERO SECTION (Layout 2 Kolom Sesuai Referensi Gambar)   */}
-      {/* ========================================================= */}
-      <section id="beranda" className="relative pt-12 pb-24 sm:pt-16 sm:pb-32 bg-gradient-to-b from-[#f8fbfe] via-[#f0f7fc]/70 to-white overflow-hidden">
-        {/* Soft background ambient shapes */}
-        <div className="absolute top-10 right-10 w-96 h-96 bg-sky-200/30 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute bottom-10 left-10 w-80 h-80 bg-blue-100/40 rounded-full blur-3xl pointer-events-none"></div>
+      {/* 3. HERO SECTION */}
+      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white py-16 sm:py-24">
+        {/* Subtle Background Glows */}
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#045cb4]/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            
-            {/* Left Column: Heading, Subtitle, CTA Button, Stack of Books */}
-            <div className="lg:col-span-7 space-y-6">
-              {/* Micro-tag */}
-              <div className="flex items-center gap-2 text-xs font-bold text-[#0284c7] tracking-[0.25em] uppercase">
-                <span>MUTU</span>
-                <span>→</span>
-                <span>OBE</span>
-                <span>→</span>
-                <span>REPUTASI</span>
-              </div>
-
-              {/* Main Headline: Two-tone Bold */}
-              <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-black text-[#0b1b3d] tracking-tight leading-[1.12]">
-                Keunggulan Akademik
-                <span className="block text-[#0284c7] mt-1.5">Budaya Mutu FKI</span>
-              </h1>
-
-              {/* Sub-paragraph */}
-              <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-xl">
-                Kami mengawal proses belajar mengajar 6 program studi, keterpenuhan 16 sesi RPS, dan evaluasi EDOM mahasiswa berlandaskan Outcome-Based Education (OBE) di Universitas Muhammadiyah Surakarta.
-              </p>
-
-              {/* Primary CTA Button */}
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                <button
-                  onClick={() => setIsLoginModalOpen(true)}
-                  className="px-8 py-3.5 bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold rounded-full text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2.5 cursor-pointer group"
-                >
-                  <span>Akses Portal SPMI</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </button>
-
-                <a
-                  href="#layanan"
-                  className="px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-full text-xs sm:text-sm border border-slate-200 shadow-2xs hover:shadow-xs transition-all flex items-center gap-2"
-                >
-                  <span>Jelajahi 6 Program Studi</span>
-                </a>
-              </div>
-
-              {/* Stack of 3 Books (Sesuai tumpukan buku di gambar referensi) */}
-              <div className="pt-4">
-                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <BookMarked className="w-3.5 h-3.5 text-[#0284c7]" />
-                  <span>Landasan Baku Penjaminan Mutu FKI UMS:</span>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-2 max-w-lg">
-                  <div className="px-3.5 py-2 bg-[#0284c7] text-white rounded-xl text-[11px] font-bold shadow-xs flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-white"></span>
-                    <span>Kurikulum OBE & 16 Sesi RPS</span>
-                  </div>
-                  <div className="px-3.5 py-2 bg-[#002b66] text-white rounded-xl text-[11px] font-bold shadow-xs flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-amber-300"></span>
-                    <span>Evaluasi EDOM Mahasiswa</span>
-                  </div>
-                  <div className="px-3.5 py-2 bg-slate-800 text-white rounded-xl text-[11px] font-bold shadow-xs flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>Siklus PPEPP & AMI UMS</span>
-                  </div>
-                </div>
-              </div>
+          <div className="max-w-3xl">
+            {/* Pill Badge */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold mb-5 shadow-2xs">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>GUGUS PENJAMINAN MUTU (GPM) FKI UMS</span>
             </div>
 
-            {/* Right Column: 3D Illustration & Floating Badges */}
-            <div className="lg:col-span-5 relative flex justify-center lg:justify-end">
-              <div className="relative w-full max-w-md">
-                {/* 3D Illustration Main Render */}
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-sky-900/10 border-4 border-white bg-white">
-                  <img 
-                    src={heroStudent3d} 
-                    alt="Mahasiswa dan Penjaminan Mutu FKI UMS 3D" 
-                    className="w-full h-auto object-cover transform hover:scale-102 transition-transform duration-500"
-                  />
-                </div>
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-white mb-5">
+              Mengawal Keunggulan Pembelajaran & Budaya Mutu Berkelanjutan
+            </h1>
 
-                {/* Floating Badge 1: Akreditasi Unggul (Top Right) */}
-                <div className="absolute -top-4 -right-4 sm:-right-6 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg border border-sky-100 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0284c7] to-cyan-400 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <Rocket className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-extrabold text-xs text-[#0b1b3d]">Akreditasi Unggul</div>
-                    <div className="text-[10px] text-slate-500 font-semibold">LAM-INFOKOM & BAN-PT</div>
-                  </div>
-                </div>
+            <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-8 max-w-2xl">
+              Portal terpadu evaluasi proses belajar mengajar (PBM), kuesioner EDOM mahasiswa, keterpenuhan 16 sesi RPS, dan rencana tindak lanjut (RTL) pada 6 program studi Fakultas Komunikasi dan Informatika UMS.
+            </p>
 
-                {/* Floating Badge 2: Presensi STAR & 16 Sesi (Bottom Left) */}
-                <div className="absolute -bottom-4 -left-4 sm:-left-6 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg border border-emerald-100 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <CheckCircle2 className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-extrabold text-xs text-[#0b1b3d]">Siklus PBM Terpenuhi</div>
-                    <div className="text-[10px] text-emerald-600 font-semibold">16 Sesi RPS & STAR UMS</div>
-                  </div>
-                </div>
-              </div>
+            {/* Buttons */}
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => setIsLoginModalOpen(true)}
+                className="px-6 py-3 bg-[#f5890e] hover:bg-amber-500 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <span>Masuk ke Sistem Aplikasi</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <a
+                href="#prodi"
+                className="px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-colors flex items-center gap-2"
+              >
+                <span>Jelajahi 6 Program Studi</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Quick Metrics Banner */}
+          <div className="mt-14 pt-8 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="bg-white/5 backdrop-blur-xs p-4 rounded-xl border border-white/10">
+              <div className="text-2xl sm:text-3xl font-black text-amber-400">6</div>
+              <div className="text-xs text-slate-300 mt-1 font-semibold">Program Studi</div>
+              <div className="text-[10px] text-slate-400 mt-0.5">Jenjang S1, S2, dan S3</div>
             </div>
 
+            <div className="bg-white/5 backdrop-blur-xs p-4 rounded-xl border border-white/10">
+              <div className="text-2xl sm:text-3xl font-black text-emerald-400">64</div>
+              <div className="text-xs text-slate-300 mt-1 font-semibold">Dosen Pengampu</div>
+              <div className="text-[10px] text-slate-400 mt-0.5">Tervalidasi NIDN Resmi</div>
+            </div>
+
+            <div className="bg-white/5 backdrop-blur-xs p-4 rounded-xl border border-white/10">
+              <div className="text-2xl sm:text-3xl font-black text-blue-300">45+</div>
+              <div className="text-xs text-slate-300 mt-1 font-semibold">Kelas Perkuliahan</div>
+              <div className="text-[10px] text-slate-400 mt-0.5">16 Sesi RPS Terpenuhi</div>
+            </div>
+
+            <div className="bg-white/5 backdrop-blur-xs p-4 rounded-xl border border-white/10">
+              <div className="text-2xl sm:text-3xl font-black text-amber-300">90.9%</div>
+              <div className="text-xs text-slate-300 mt-1 font-semibold">Capaian Mutu FKI</div>
+              <div className="text-[10px] text-slate-400 mt-0.5">Siklus PPEPP Aktif</div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ========================================================= */}
-      {/* 3. FLOATING METRICS BAR (4 Item Kartu Sesuai Referensi)   */}
+      {/* 4. SECTION: 6 PROGRAM STUDI CARDS GRID (Sesuai Layout)    */}
       {/* ========================================================= */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-14 relative z-20">
-        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/60 border border-slate-100 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          
-          {/* Stat 1: 6 Program Studi */}
-          <div className="flex items-center gap-4">
-            <div className="w-13 h-13 rounded-full bg-cyan-50 text-[#0284c7] flex items-center justify-center shrink-0">
-              <Users className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-black text-[#0b1b3d]">6</div>
-              <div className="text-xs font-bold text-slate-700">Program Studi</div>
-              <div className="text-[10.5px] text-slate-400">Jenjang S1, S2, & S3</div>
-            </div>
-          </div>
-
-          {/* Stat 2: 64+ Dosen Ber-NIDN */}
-          <div className="flex items-center gap-4">
-            <div className="w-13 h-13 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <GraduationCap className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-black text-[#0b1b3d]">64+</div>
-              <div className="text-xs font-bold text-slate-700">Dosen Ber-NIDN</div>
-              <div className="text-[10.5px] text-slate-400">Tervalidasi PDDikti & UMS</div>
-            </div>
-          </div>
-
-          {/* Stat 3: 45+ Kelas STAR UMS */}
-          <div className="flex items-center gap-4">
-            <div className="w-13 h-13 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-              <Calendar className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-black text-[#0b1b3d]">45+</div>
-              <div className="text-xs font-bold text-slate-700">Kelas Perkuliahan</div>
-              <div className="text-[10.5px] text-slate-400">16 Sesi RPS Terpenuhi</div>
-            </div>
-          </div>
-
-          {/* Stat 4: 90.9% Capaian Mutu PPEPP */}
-          <div className="flex items-center gap-4">
-            <div className="w-13 h-13 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-              <Star className="w-6 h-6 fill-amber-500 text-amber-500" />
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-black text-[#0b1b3d]">90.9%</div>
-              <div className="text-xs font-bold text-slate-700">Capaian Mutu</div>
-              <div className="text-[10.5px] text-slate-400">Siklus PPEPP Berkelanjutan</div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* ========================================================= */}
-      {/* 4. SECTION: WHY CHOOSE / 6 PROGRAM STUDI CARDS GRID       */}
-      {/* ========================================================= */}
-      <section id="layanan" className="py-20 sm:py-28 bg-white">
+      <section id="prodi" className="py-20 sm:py-28 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Section Header (Centered Sesuai Referensi) */}
