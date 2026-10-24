@@ -259,21 +259,18 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Column: Gedung FKI Dizoom Langsung (Tanpa Mempertinggi Banner) */}
-            <div className="lg:col-span-5 relative flex flex-col items-center lg:items-end justify-center h-[300px] sm:h-[350px] lg:h-[380px] overflow-visible">
+            {/* Right Column: Gedung FKI Dizoom Halus Tanpa Garis Tepi */}
+            <div className="lg:col-span-5 relative flex flex-col items-center lg:items-end justify-center h-[320px] sm:h-[360px] lg:h-[390px]">
               {/* Directional backlight glow radiating behind the building */}
-              <div className="absolute w-72 sm:w-96 h-72 sm:h-96 bg-gradient-to-tr from-[#045cb4]/40 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+              <div className="absolute w-72 sm:w-96 h-72 sm:h-96 bg-gradient-to-tr from-[#045cb4]/35 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
 
-              {/* Building Image Container with Direct Zoom (Scale) */}
+              {/* Building Image Container (Soft Feathered Edges - Zero Line Artifacts) */}
               <div className="relative z-10 flex flex-col items-center lg:items-end">
                 <img 
                   src={gedungFki} 
                   alt="Gedung Fakultas Komunikasi dan Informatika UMS" 
-                  className="h-[300px] sm:h-[350px] lg:h-[380px] w-auto object-contain transform scale-120 sm:scale-130 lg:scale-140 origin-bottom lg:origin-bottom-right transition-transform duration-300 filter drop-shadow-[-20px_24px_30px_rgba(0,10,25,0.9)] drop-shadow-[0_0_30px_rgba(4,92,180,0.4)]"
+                  className="h-[300px] sm:h-[340px] lg:h-[370px] w-auto object-contain transform scale-115 sm:scale-120 lg:scale-130 origin-bottom lg:origin-bottom-right transition-transform duration-300 filter drop-shadow-[-16px_20px_25px_rgba(0,10,25,0.7)] drop-shadow-[0_0_25px_rgba(4,92,180,0.3)]"
                 />
-                
-                {/* Ground Pedestal Shadow */}
-                <div className="w-3/4 h-4 bg-black/60 blur-md rounded-full -mt-2"></div>
               </div>
             </div>
 
