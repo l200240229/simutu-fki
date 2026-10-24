@@ -215,66 +215,59 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* 2. HERO SECTION RESMI UMS DENGAN GEDUNG FKI */}
-      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white pt-10 sm:pt-14 pb-0">
+      {/* 2. HERO SECTION RESMI UMS DENGAN GEDUNG SITI WALIDAH & GEDUNG FKI */}
+      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white pt-8 sm:pt-10 lg:pt-12 pb-0 min-h-[480px] sm:min-h-[520px] lg:min-h-[470px] xl:min-h-[530px] 2xl:min-h-[600px] flex flex-col justify-between">
         {/* Subtle Background Glows */}
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#045cb4]/25 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-            
-            {/* Left Column: Heading, Badge, Subtitle & Buttons (Dinaikkan ke Atas agar Seimbang) */}
-            <div className="lg:col-span-6 xl:col-span-6 space-y-4 pt-2 sm:pt-4 lg:pt-6 pb-12 sm:pb-16">
-              {/* Pill Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold shadow-2xs">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>GUGUS PENJAMINAN MUTU (GPM) FKI UMS</span>
-              </div>
+        {/* Ambient Backlight Glow Radiating Behind Building */}
+        <div className="absolute bottom-0 right-0 w-[500px] sm:w-[650px] lg:w-[850px] xl:w-[1000px] h-[380px] sm:h-[480px] lg:h-[550px] xl:h-[650px] bg-gradient-to-tr from-[#045cb4]/40 via-sky-400/25 to-transparent rounded-full blur-3xl pointer-events-none z-0"></div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-black tracking-tight leading-tight text-white">
-                Mengawal Keunggulan Pembelajaran & Budaya Mutu Berkelanjutan
-              </h1>
-
-              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-xl">
-                Portal terpadu evaluasi proses belajar mengajar (PBM), kuesioner EDOM mahasiswa, keterpenuhan 16 sesi RPS, dan rencana tindak lanjut (RTL) pada 6 program studi Fakultas Komunikasi dan Informatika UMS.
-              </p>
-
-              {/* Buttons */}
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                <button
-                  onClick={() => setIsLoginModalOpen(true)}
-                  className="px-5 py-2.5 sm:px-6 sm:py-3.5 bg-[#f5890e] hover:bg-amber-500 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-lg hover:shadow-xl transition-all flex items-center gap-2 cursor-pointer group"
-                >
-                  <span>Masuk ke Sistem Aplikasi</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </button>
-
-                <a
-                  href="#prodi"
-                  className="px-5 py-2.5 sm:px-5 sm:py-3.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-colors flex items-center gap-2"
-                >
-                  <span>Jelajahi 6 Program Studi</span>
-                </a>
-              </div>
+        {/* Left Content Container: Aligned with max-w-7xl & Header Navbar */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full pt-2 sm:pt-4">
+          <div className="lg:max-w-[460px] xl:max-w-xl 2xl:max-w-2xl space-y-4 pt-2 pb-8 sm:pb-12 lg:pb-16">
+            {/* Pill Badge */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold shadow-2xs">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>GUGUS PENJAMINAN MUTU (GPM) FKI UMS</span>
             </div>
 
-            {/* Right Column: Gedung Induk Siti Walidah & Gedung FKI UMS (Mentok Sampai Bawah) */}
-            <div className="lg:col-span-6 xl:col-span-6 relative flex items-end justify-center lg:justify-end self-end lg:-mr-4 xl:-mr-8">
-              {/* Directional backlight glow radiating behind the building */}
-              <div className="absolute bottom-10 right-0 w-80 sm:w-[450px] h-80 sm:h-[450px] bg-gradient-to-tr from-[#045cb4]/35 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+            <h1 className="text-3xl sm:text-4xl lg:text-[36px] xl:text-[44px] font-black tracking-tight leading-tight text-white drop-shadow-sm">
+              Mengawal Keunggulan Pembelajaran & Budaya Mutu Berkelanjutan
+            </h1>
 
-              {/* Building Image Diperbesar & Mepet Kanan */}
-              <div className="relative z-10 flex items-end justify-center lg:justify-end">
-                <img 
-                  src={gedungFki} 
-                  alt="Gedung Induk Siti Walidah dan Gedung Fakultas Komunikasi dan Informatika UMS" 
-                  className="h-[380px] sm:h-[450px] lg:h-[510px] xl:h-[550px] w-auto object-contain object-bottom object-right -mb-1 block filter drop-shadow-[-18px_20px_28px_rgba(0,10,25,0.75)] drop-shadow-[0_0_28px_rgba(4,92,180,0.35)]"
-                />
-              </div>
+            <p className="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-lg drop-shadow-xs">
+              Portal terpadu evaluasi proses belajar mengajar (PBM), kuesioner EDOM mahasiswa, keterpenuhan 16 sesi RPS, dan rencana tindak lanjut (RTL) pada 6 program studi Fakultas Komunikasi dan Informatika UMS.
+            </p>
+
+            {/* Buttons */}
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => setIsLoginModalOpen(true)}
+                className="px-5 py-2.5 sm:px-6 sm:py-3.5 bg-[#f5890e] hover:bg-amber-500 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-lg hover:shadow-xl transition-all flex items-center gap-2 cursor-pointer group"
+              >
+                <span>Masuk ke Sistem Aplikasi</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </button>
+
+              <a
+                href="#prodi"
+                className="px-5 py-2.5 sm:px-5 sm:py-3.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-colors flex items-center gap-2"
+              >
+                <span>Jelajahi 6 Program Studi</span>
+              </a>
             </div>
-
           </div>
+        </div>
+
+        {/* Building Graphic: Mepet Pojok Kanan Bawah & Samping Kanan, Diperbesar */}
+        <div className="relative mt-2 sm:mt-4 lg:mt-0 lg:absolute lg:bottom-0 lg:right-0 z-10 flex items-end justify-end pointer-events-none select-none">
+          <img 
+            src={gedungFki} 
+            alt="Gedung Induk Siti Walidah dan Gedung Fakultas Komunikasi dan Informatika UMS" 
+            className="h-[300px] sm:h-[380px] lg:h-[430px] xl:h-[500px] 2xl:h-[580px] w-auto max-w-[98vw] lg:max-w-[47vw] xl:max-w-[53vw] 2xl:max-w-[58vw] object-contain object-bottom object-right -mb-1 block filter drop-shadow-[-22px_22px_36px_rgba(0,10,25,0.85)] drop-shadow-[0_0_35px_rgba(4,92,180,0.35)]"
+          />
         </div>
       </section>
 
