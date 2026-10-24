@@ -12,11 +12,13 @@ import {
   Sparkles,
   ExternalLink,
   Layers,
-  Award
+  Award,
+  Home,
+  LogOut
 } from 'lucide-react';
 
 export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpenAddPeriod }) {
-  const { user, loginWithDemo, activePeriod, periods, setActivePeriod } = useAuth();
+  const { user, loginWithDemo, logout, activePeriod, periods, setActivePeriod } = useAuth();
   const [showPeriodMenu, setShowPeriodMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
 
@@ -149,6 +151,16 @@ export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpen
             )}
           </div>
 
+          {/* Tombol Portal Beranda */}
+          <button
+            onClick={logout}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+            title="Kembali ke Halaman Beranda Portal FKI UMS"
+          >
+            <Home className="w-3.5 h-3.5 text-[#045cb4]" />
+            <span className="hidden sm:inline">Portal Beranda</span>
+          </button>
+
           {/* User Badge / Role Switcher Trigger */}
           <div className="relative">
             <button
@@ -200,6 +212,19 @@ export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpen
                       </span>
                     </button>
                   ))}
+                </div>
+
+                <div className="p-2 border-t border-slate-100 bg-slate-50 shrink-0">
+                  <button
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      logout();
+                    }}
+                    className="w-full py-1.5 px-3 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Keluar ke Portal Beranda</span>
+                  </button>
                 </div>
               </div>
             )}

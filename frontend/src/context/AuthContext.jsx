@@ -64,7 +64,7 @@ export const DEMO_ACCOUNTS = [
     email: 'fajar.suryawan@ums.ac.id',
     unit: 'S2 Magister Informatika',
     nip_nidn: '0612067701',
-    label: 'Kaprodi S2 Magister Informatika',
+    label: 'Kaprodi S2 & Ketua GPM FKI',
     badge: 'bg-violet-100 text-violet-800 border-violet-200'
   },
   {
@@ -97,8 +97,16 @@ export const DEMO_ACCOUNTS = [
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    // Default start as Maryam, S.Kom., M.Eng. (Dosen TI / Tim GPM FKI)
-    return DEMO_ACCOUNTS.find(a => a.email === 'maryam@ums.ac.id') || DEMO_ACCOUNTS[0];
+    // Mulai dari Landing Page (null) kecuali jika pengguna sudah memilih sesi login
+    const saved = localStorage.getItem('fki_user');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        return null;
+      }
+    }
+    return null;
   });
 
   const [activePeriod, setActivePeriod] = useState(null);

@@ -9,6 +9,7 @@ import EvaluationDataPage from './pages/EvaluationDataPage';
 import FollowUpActionPage from './pages/FollowUpActionPage';
 import ReportVersionsPage from './pages/ReportVersionsPage';
 import ClassLecturesPage from './pages/ClassLecturesPage';
+import LandingPage from './pages/LandingPage';
 import logoUms from './assets/logo/logo-ums.png';
 import logoFki from './assets/logo/logo-fki.png';
 import logoFkiWhiteBanner from './assets/logo/logo-fki-white-banner.png';
@@ -275,10 +276,20 @@ function MainLayout() {
   );
 }
 
+function AppContent() {
+  const { user } = useAuth();
+
+  if (!user) {
+    return <LandingPage />;
+  }
+
+  return <MainLayout />;
+}
+
 export default function App() {
   return (
     <AuthProvider>
-      <MainLayout />
+      <AppContent />
     </AuthProvider>
   );
 }
