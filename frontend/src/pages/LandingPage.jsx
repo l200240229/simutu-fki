@@ -216,16 +216,16 @@ export default function LandingPage() {
       </header>
 
       {/* 2. HERO SECTION RESMI UMS DENGAN GEDUNG FKI */}
-      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white pt-10 pb-16 sm:pt-12 sm:pb-20">
+      <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white pt-10 sm:pt-14 pb-0">
         {/* Subtle Background Glows */}
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#045cb4]/25 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             
-            {/* Left Column: Heading, Badge, Subtitle & Buttons (Kompak & Padat) */}
-            <div className="lg:col-span-7 space-y-4">
+            {/* Left Column: Heading, Badge, Subtitle & Buttons */}
+            <div className="lg:col-span-7 space-y-4 pb-12 sm:pb-16 lg:pb-20">
               {/* Pill Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/20 text-amber-300 text-[11px] font-bold shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -259,17 +259,17 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Column: Gedung FKI Dizoom Halus Tanpa Garis Tepi */}
-            <div className="lg:col-span-5 relative flex flex-col items-center lg:items-end justify-center h-[320px] sm:h-[360px] lg:h-[390px]">
+            {/* Right Column: Gedung FKI Mentok Sampai Bawah (Tenggelam di Balik Kartu Putih) */}
+            <div className="lg:col-span-5 relative flex items-end justify-center lg:justify-end self-end">
               {/* Directional backlight glow radiating behind the building */}
-              <div className="absolute w-72 sm:w-96 h-72 sm:h-96 bg-gradient-to-tr from-[#045cb4]/35 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+              <div className="absolute bottom-10 right-0 w-72 sm:w-96 h-72 sm:h-96 bg-gradient-to-tr from-[#045cb4]/35 via-sky-400/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
 
-              {/* Building Image Container (Soft Feathered Edges - Zero Line Artifacts) */}
-              <div className="relative z-10 flex flex-col items-center lg:items-end">
+              {/* Building Image Mentok Sampai Dasar Banner */}
+              <div className="relative z-10 flex items-end justify-center lg:justify-end">
                 <img 
                   src={gedungFki} 
                   alt="Gedung Fakultas Komunikasi dan Informatika UMS" 
-                  className="h-[300px] sm:h-[340px] lg:h-[370px] w-auto object-contain transform scale-115 sm:scale-120 lg:scale-130 origin-bottom lg:origin-bottom-right transition-transform duration-300 filter drop-shadow-[-16px_20px_25px_rgba(0,10,25,0.7)] drop-shadow-[0_0_25px_rgba(4,92,180,0.3)]"
+                  className="h-[360px] sm:h-[420px] lg:h-[470px] w-auto object-contain object-bottom -mb-1 block filter drop-shadow-[-16px_20px_25px_rgba(0,10,25,0.7)] drop-shadow-[0_0_25px_rgba(4,92,180,0.3)]"
                 />
               </div>
             </div>
