@@ -6,6 +6,7 @@ import logoFkiWhiteBanner from '../assets/logo/logo-fki-white-banner.png';
 import gedungFki from '../assets/gedung-fki.png';
 import heroStudent3d from '../assets/hero-student-3d.jpg';
 import ctaLaptopMockup from '../assets/cta-laptop-mockup.jpg';
+import dekanEndahSudarmilah from '../assets/dekan-endah-sudarmilah.webp';
 import { 
   Code2, 
   Smartphone, 
@@ -624,8 +625,15 @@ export default function LandingPage() {
             
             {/* Left Column: Dekan Profile Quote Card */}
             <div className="lg:col-span-5 bg-gradient-to-tr from-[#0b1b3d] to-[#0284c7] rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
-              <div className="w-20 h-20 rounded-full bg-white/20 border-2 border-white/60 mx-auto mb-4 flex items-center justify-center font-black text-2xl text-white shadow-inner">
-                ES
+              <div className="relative w-28 h-28 mx-auto mb-4">
+                <img 
+                  src={dekanEndahSudarmilah} 
+                  alt="Dr. Ir. Endah Sudarmilah, S.T., M.Eng. - Dekan FKI UMS" 
+                  className="w-28 h-28 rounded-full object-cover object-top border-4 border-white/50 shadow-xl ring-4 ring-sky-300/30"
+                />
+                <div className="absolute -bottom-1 -right-1 bg-amber-400 text-slate-950 p-1.5 rounded-full shadow-md border-2 border-[#0b1b3d]" title="Dekan FKI UMS">
+                  <Award className="w-4 h-4" />
+                </div>
               </div>
               <div className="text-center">
                 <h3 className="font-extrabold text-lg text-white">Dr. Ir. Endah Sudarmilah, S.T., M.Eng.</h3>
@@ -674,6 +682,18 @@ export default function LandingPage() {
                   </div>
                   <h4 className="font-bold text-xs text-slate-800">Evaluasi Obyektif EDOM</h4>
                   <p className="text-[11px] text-slate-500 mt-1">Umpan balik mahasiswa dijadikan dasar perbaikan metode pengajaran melalui Rapat Tinjauan Manajemen.</p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 sm:col-span-2">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold shrink-0">
+                      <ShieldCheck className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-xs text-slate-800">Audit AMI & Rencana Tindak Lanjut (RTL)</h4>
+                      <p className="text-[11px] text-slate-500 mt-0.5">Seluruh temuan monev dirumuskan dalam Rapat Tinjauan Manajemen (RTM) Fakultas untuk perbaikan mutu kurikulum berkelanjutan.</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
