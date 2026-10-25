@@ -181,21 +181,12 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 bg-[#001f4d]/95 backdrop-blur-md border-b border-white/10 shadow-md">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
           {/* Brand Logo & Name */}
-          <div className="flex items-center gap-3.5 min-w-0 shrink">
+          <div className="flex items-center min-w-0 shrink">
             <img 
               src={logoFkiWhiteBanner} 
               alt="Fakultas Komunikasi & Informatika UMS" 
-              className="h-7 sm:h-9 md:h-10 w-auto object-contain shrink-0" 
+              className="h-8 sm:h-9 md:h-10 w-auto object-contain shrink-0" 
             />
-            <div className="hidden xl:block h-7 w-px bg-white/20"></div>
-            <div className="hidden xl:block">
-              <div className="text-[10.5px] text-sky-200 font-bold tracking-tight leading-tight">
-                Sistem Penjaminan Mutu & Monev Pembelajaran (SPMI)
-              </div>
-              <div className="text-[9px] text-slate-300 font-medium">
-                Universitas Muhammadiyah Surakarta
-              </div>
-            </div>
           </div>
 
           {/* Navigation Links & Login CTA */}
@@ -266,12 +257,12 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Building Graphic: Mepet Pojok Kanan Bawah & Samping Kanan, Diperbesar */}
-        <div className="relative mt-2 sm:mt-4 lg:mt-0 lg:absolute lg:bottom-0 lg:right-0 z-10 flex items-end justify-end pointer-events-none select-none overflow-hidden lg:overflow-visible">
+        {/* Building Graphic: Mepet Pojok Kanan Bawah & Samping Kanan, Menyentuh Garis Bawah */}
+        <div className="relative mt-2 sm:mt-4 md:mt-0 md:absolute md:-bottom-7 lg:-bottom-8 xl:-bottom-8 2xl:-bottom-9 md:right-0 z-10 flex items-end justify-end pointer-events-none select-none">
           <img 
             src={gedungFki} 
             alt="Gedung Induk Siti Walidah dan Gedung Fakultas Komunikasi dan Informatika UMS" 
-            className="h-[220px] sm:h-[320px] lg:h-[430px] xl:h-[500px] 2xl:h-[580px] w-auto max-w-full lg:max-w-[47vw] xl:max-w-[53vw] 2xl:max-w-[58vw] object-contain object-bottom object-right -mb-1 block filter drop-shadow-[-22px_22px_36px_rgba(0,10,25,0.85)] drop-shadow-[0_0_35px_rgba(4,92,180,0.35)]"
+            className="h-[220px] sm:h-[320px] md:h-[380px] lg:h-[450px] xl:h-[520px] 2xl:h-[600px] w-auto max-w-full md:max-w-[48vw] lg:max-w-[50vw] xl:max-w-[54vw] 2xl:max-w-[58vw] object-contain object-bottom object-right block filter drop-shadow-[-22px_22px_36px_rgba(0,10,25,0.85)] drop-shadow-[0_0_35px_rgba(4,92,180,0.35)] translate-y-6 sm:translate-y-7 md:translate-y-0"
           />
         </div>
       </section>
