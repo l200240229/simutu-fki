@@ -1793,7 +1793,6 @@ export default function LandingPage() {
                   <p className="leading-relaxed">Menjalin dan meningkatkan kerjasama yang berkelanjutan dengan pihak terkait di tingkat regional, nasional maupun internasional.</p>
                 </div>
                 <div className="pt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span className="font-medium text-slate-700">Sumber Data Resmi:</span>
                   <span>Dokumen Renstra & Portal Resmi FKI UMS (</span>
                   <a
