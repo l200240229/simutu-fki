@@ -1778,19 +1778,33 @@ export default function LandingPage() {
               <div className="space-y-2.5 pt-1 text-xs text-slate-600">
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
                   <span className="w-6 h-6 rounded-lg bg-blue-100 text-[#0284c7] font-bold text-xs flex items-center justify-center shrink-0">1</span>
-                  <p className="leading-relaxed">Menyelenggarakan pendidikan tinggi yang bermutu di bidang ilmu komunikasi dan informatika berbasis nilai-nilai keislaman.</p>
+                  <p className="leading-relaxed">Mendidik mahasiswa agar menguasai iptek di bidang komunikasi dan informatika berdasarkan nilai-nilai keislaman.</p>
                 </div>
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
                   <span className="w-6 h-6 rounded-lg bg-blue-100 text-[#0284c7] font-bold text-xs flex items-center justify-center shrink-0">2</span>
-                  <p className="leading-relaxed">Mengembangkan penelitian dan inovasi IPTEKS di bidang komunikasi dan informatika yang bermanfaat bagi kemaslahatan umat dan bangsa.</p>
+                  <p className="leading-relaxed">Menyelenggarakan kegiatan penelitian dalam bidang komunikasi dan informatika, baik teoritis maupun terapan.</p>
                 </div>
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
                   <span className="w-6 h-6 rounded-lg bg-blue-100 text-[#0284c7] font-bold text-xs flex items-center justify-center shrink-0">3</span>
-                  <p className="leading-relaxed">Menyelenggarakan pengabdian kepada masyarakat berbasis hasil riset terapan dan teknologi tepat guna.</p>
+                  <p className="leading-relaxed">Menyelenggarakan pelayanan kepada masyarakat sebagai bentuk pengabdian.</p>
                 </div>
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
                   <span className="w-6 h-6 rounded-lg bg-blue-100 text-[#0284c7] font-bold text-xs flex items-center justify-center shrink-0">4</span>
-                  <p className="leading-relaxed">Mewujudkan tata kelola fakultas yang baik (good faculty governance) dengan suasana akademik yang Islami, mandiri, inovatif, dan adaptif terhadap dinamika global.</p>
+                  <p className="leading-relaxed">Menjalin dan meningkatkan kerjasama yang berkelanjutan dengan pihak terkait di tingkat regional, nasional maupun internasional.</p>
+                </div>
+                <div className="pt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span className="font-medium text-slate-700">Sumber Data Resmi:</span>
+                  <span>Dokumen Renstra & Portal Resmi FKI UMS (</span>
+                  <a
+                    href="https://fki.ums.ac.id/visi-misi-dan-tujuan/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[#0284c7] hover:underline font-semibold"
+                  >
+                    fki.ums.ac.id/visi-misi-dan-tujuan
+                  </a>
+                  <span>)</span>
                 </div>
               </div>
             </div>
