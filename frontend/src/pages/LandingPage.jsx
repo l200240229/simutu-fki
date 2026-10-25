@@ -41,7 +41,12 @@ import {
   Check,
   Star,
   BookMarked,
-  Info
+  Info,
+  Activity,
+  TrendingUp,
+  CheckCircle,
+  FileText,
+  Target
 } from 'lucide-react';
 
 export default function LandingPage() {
@@ -81,6 +86,8 @@ export default function LandingPage() {
       emailKaprodi: 'dedi.gunawan@ums.ac.id',
       desc: 'Pendidikan komputasi bereputasi internasional dengan keunggulan rekayasa perangkat lunak, sistem cerdas, dan keamanan siber.',
       capaianMutu: '94.2%',
+      capaianValue: 94.2,
+      edomScore: '3.86 / 4.00',
       totalDosen: '28 Dosen NIDN',
       totalKelas: '22 Kelas PBM',
       fokus: ['Software Engineering', 'Artificial Intelligence', 'Cybersecurity', 'Cloud Computing']
@@ -99,6 +106,8 @@ export default function LandingPage() {
       emailKaprodi: 'sidiq.setyawan@ums.ac.id',
       desc: 'Mencetak komunikator profesional berdaya saing global di bidang public relations, penyiaran digital, dan media strategis.',
       capaianMutu: '92.8%',
+      capaianValue: 92.8,
+      edomScore: '3.82 / 4.00',
       totalDosen: '22 Dosen NIDN',
       totalKelas: '16 Kelas PBM',
       fokus: ['Public Relations', 'Digital Broadcasting', 'Strategic Communication', 'Creative Media']
@@ -117,6 +126,8 @@ export default function LandingPage() {
       emailKaprodi: 'yusuf.sulistyo@ums.ac.id',
       desc: 'Integrasi teknologi informasi dengan proses bisnis cerdas, tata kelola IT korporasi, dan analitika data enterprise.',
       capaianMutu: '90.5%',
+      capaianValue: 90.5,
+      edomScore: '3.78 / 4.00',
       totalDosen: '8 Dosen NIDN',
       totalKelas: '5 Kelas PBM',
       fokus: ['Enterprise Systems', 'Business Intelligence', 'IT Governance', 'Big Data Analytics']
@@ -135,6 +146,8 @@ export default function LandingPage() {
       emailKaprodi: 'widi.widayat@ums.ac.id',
       desc: 'Program studi pionir AI di lingkungan PTMA, berfokus pada deep learning, computer vision, NLP, dan robotika cerdas.',
       capaianMutu: '91.0%',
+      capaianValue: 91.0,
+      edomScore: '3.80 / 4.00',
       totalDosen: '4 Dosen NIDN',
       totalKelas: '2 Kelas PBM',
       fokus: ['Machine Learning', 'Computer Vision', 'Natural Language Processing', 'Autonomous Systems']
@@ -153,6 +166,8 @@ export default function LandingPage() {
       emailKaprodi: 'fajar.suryawan@ums.ac.id',
       desc: 'Pendidikan magister riset komputasi terapan, publikasi ilmiah internasional bereputasi, dan solusi sains data.',
       capaianMutu: '89.5%',
+      capaianValue: 89.5,
+      edomScore: '3.89 / 4.00',
       totalDosen: '6 Dosen NIDN',
       totalKelas: '3 Kelas PBM',
       fokus: ['Applied Computing Research', 'Data Science', 'Scopus Indexed Publication', 'Advanced Algorithms']
@@ -171,6 +186,8 @@ export default function LandingPage() {
       emailKaprodi: 'heru.supriyono@ums.ac.id',
       desc: 'Jenjang doktoral tertinggi untuk menghasilkan peneliti, ilmuwan, dan akademisi unggul dengan karya ilmiah bereputasi global (Q1).',
       capaianMutu: '93.1%',
+      capaianValue: 93.1,
+      edomScore: '3.92 / 4.00',
       totalDosen: '5 Dosen NIDN',
       totalKelas: '2 Kelas PBM',
       fokus: ['High-Impact Research', 'Doctoral Dissertation', 'Global Academic Leadership', 'Innovation Patents']
@@ -383,7 +400,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          {/* 6 Cards Grid (2 baris x 3 kolom persis seperti referensi Gyanastra) */}
+          {/* 6 Cards Grid (Executive Academic Intelligence Style) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
             {prodiList.map((prodi, idx) => {
               const IconComponent = prodi.icon;
@@ -391,46 +408,104 @@ export default function LandingPage() {
                 <div
                   key={idx}
                   onClick={() => setSelectedProdi(prodi)}
-                  className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-150 shadow-sm hover:shadow-xl hover:border-sky-300 transition-all duration-300 flex flex-col justify-between group cursor-pointer relative"
+                  className="group bg-white rounded-2xl border border-slate-200/90 hover:border-[#0284c7]/60 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between cursor-pointer relative overflow-hidden"
                 >
-                  <div>
-                    {/* Top Row: Colored Square Icon + Title */}
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className={`${prodi.logo ? 'w-20 sm:w-24 h-14 bg-white border border-slate-200/90 px-2 py-1' : `w-14 h-14 ${prodi.iconBg} text-white`} rounded-2xl flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}>
+                  {/* Top Color Accent Line */}
+                  <div className={`h-1.5 w-full ${prodi.iconBg}`} />
+
+                  <div className="p-5 sm:p-6 pb-4 flex flex-col flex-grow">
+                    {/* Top Row: Logo / Crest + Badges */}
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      {/* Logo container */}
+                      <div className={`${prodi.logo ? 'w-24 h-14 bg-white border border-slate-200/80 px-2 py-1' : `w-14 h-14 ${prodi.iconBg} text-white`} rounded-xl flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-300`}>
                         {prodi.logo ? (
                           <img src={prodi.logo} alt={prodi.name} className="w-full h-full object-contain" />
                         ) : (
                           <IconComponent className="w-7 h-7" />
                         )}
                       </div>
-                      <div className="min-w-0">
-                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border mb-1 ${prodi.badgeColor}`}>
-                          {prodi.akreditasi}
+
+                      {/* Right-aligned Badges: Akreditasi & Capaian Mutu OBE */}
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${prodi.badgeColor}`}>
+                          <Award className="w-3 h-3 shrink-0" />
+                          <span>{prodi.akreditasi}</span>
                         </span>
-                        <h3 className="font-extrabold text-base sm:text-lg text-[#0b1b3d] group-hover:text-[#0284c7] transition-colors leading-snug">
-                          {prodi.name}
-                        </h3>
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200/60">
+                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                          <span>OBE: {prodi.capaianMutu}</span>
+                        </span>
                       </div>
                     </div>
 
-                    {/* Short Description */}
-                    <p className="text-xs text-slate-500 leading-relaxed mb-4">
+                    {/* Title & Jenjang */}
+                    <div className="mb-2">
+                      <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-0.5">
+                        {prodi.jenjang}
+                      </div>
+                      <h3 className="font-black text-base sm:text-lg text-slate-900 group-hover:text-[#0284c7] transition-colors leading-snug">
+                        {prodi.name}
+                      </h3>
+                    </div>
+
+                    {/* Description (2 lines clamp) */}
+                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 mb-3.5">
                       {prodi.desc}
                     </p>
+
+                    {/* Research Focus Tags */}
+                    {prodi.fokus && (
+                      <div className="flex flex-wrap gap-1.5 mb-4">
+                        {prodi.fokus.slice(0, 3).map((f, fIdx) => (
+                          <span 
+                            key={fIdx}
+                            className="inline-block text-[10px] font-medium bg-slate-100/90 text-slate-600 px-2 py-0.5 rounded-md border border-slate-200/60 truncate max-w-[170px]"
+                          >
+                            {f}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Academic KPI Strip (Faculty Dashboard Style) */}
+                    <div className="mt-auto bg-slate-50/90 rounded-xl p-2.5 border border-slate-200/70 grid grid-cols-3 gap-2 text-center">
+                      <div className="border-r border-slate-200/70 pr-1">
+                        <div className="text-[9.5px] font-semibold text-slate-400 uppercase tracking-tight">Dosen</div>
+                        <div className="text-xs font-black text-slate-800 mt-0.5">
+                          {prodi.totalDosen.split(' ')[0]} <span className="text-[10px] font-normal text-slate-500">NIDN</span>
+                        </div>
+                      </div>
+                      <div className="border-r border-slate-200/70 pr-1">
+                        <div className="text-[9.5px] font-semibold text-slate-400 uppercase tracking-tight">Kelas</div>
+                        <div className="text-xs font-black text-slate-800 mt-0.5">
+                          {prodi.totalKelas.split(' ')[0]} <span className="text-[10px] font-normal text-slate-500">PBM</span>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[9.5px] font-semibold text-slate-400 uppercase tracking-tight">EDOM</div>
+                        <div className="text-xs font-black text-emerald-700 mt-0.5">
+                          {prodi.edomScore.split(' ')[0]} <span className="text-[10px] font-normal text-slate-400">/4</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  {/* Bottom Row: Kaprodi Info & Circular Arrow Button */}
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <div className="min-w-0 pr-2">
-                      <div className="text-[10px] text-slate-400 font-medium">Ketua Program Studi:</div>
-                      <div className="font-bold text-xs text-slate-700 truncate">
+                  {/* Bottom Row: Kaprodi Profile & Interactive Chevron Indicator */}
+                  <div className="px-5 sm:px-6 py-3.5 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[9.5px] text-slate-400 font-semibold uppercase tracking-wider">Ketua Prodi:</div>
+                      <div className="font-bold text-xs text-slate-800 truncate group-hover:text-[#0284c7] transition-colors">
                         {prodi.kaprodi}
                       </div>
                     </div>
 
-                    {/* Circular Chevron Button (Persis di sudut kanan bawah kartu referensi) */}
-                    <div className="w-9 h-9 rounded-full bg-sky-50 text-[#0284c7] group-hover:bg-[#0284c7] group-hover:text-white transition-all flex items-center justify-center shrink-0 shadow-2xs">
-                      <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[11px] font-bold text-[#0284c7] opacity-0 group-hover:opacity-100 group-hover:translate-x-0 -translate-x-1 transition-all duration-200 hidden sm:inline">
+                        Dossier
+                      </span>
+                      <div className="w-8 h-8 rounded-full bg-blue-50 text-[#0284c7] group-hover:bg-[#0284c7] group-hover:text-white transition-all duration-300 flex items-center justify-center shadow-2xs group-hover:scale-105">
+                        <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -829,90 +904,244 @@ export default function LandingPage() {
       </footer>
 
       {/* ========================================================= */}
-      {/* 8. MODAL DETAIL PROGRAM STUDI (Interaktif saat Card diklik)*/}
+      {/* 8. MODAL DOSSIER PROGRAM STUDI (Executive Academic Dossier)*/}
       {/* ========================================================= */}
       {selectedProdi && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95">
-            {/* Header Modal */}
-            <div className={`p-6 ${selectedProdi.iconBg} text-white flex items-center justify-between`}>
-              <div className="flex items-center gap-3">
-                <div className={`h-12 ${selectedProdi.logo ? 'w-24 sm:w-28 bg-white px-2.5 py-1.5 border border-white/60 shadow-xs' : 'w-12 bg-white/20 backdrop-blur-xs text-white'} rounded-2xl flex items-center justify-center font-black shrink-0`}>
-                  {selectedProdi.logo ? (
-                    <img src={selectedProdi.logo} alt={selectedProdi.name} className="w-full h-full object-contain" />
-                  ) : (
-                    <selectedProdi.icon className="w-6 h-6" />
-                  )}
+        <div 
+          className="fixed inset-0 z-50 bg-[#001428]/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200"
+          onClick={() => setSelectedProdi(null)}
+        >
+          <div 
+            className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-slate-200/90 overflow-hidden my-auto animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header Modal: Deep UMS Navy & Official Affiliation */}
+            <div className="relative bg-gradient-to-r from-[#001738] via-[#002b66] to-[#045cb4] text-white p-5 sm:p-6 overflow-hidden shrink-0">
+              {/* Subtle decorative grid/glow pattern */}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.12),transparent_70%)] pointer-events-none" />
+              
+              <div className="relative z-10 flex items-start justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className={`h-14 sm:h-16 ${selectedProdi.logo ? 'w-24 sm:w-28 bg-white p-2 border border-white/80 shadow-md' : 'w-14 sm:w-16 bg-white/15 backdrop-blur-md border border-white/30 text-white'} rounded-2xl flex items-center justify-center shrink-0`}>
+                    {selectedProdi.logo ? (
+                      <img src={selectedProdi.logo} alt={selectedProdi.name} className="w-full h-full object-contain" />
+                    ) : (
+                      <selectedProdi.icon className="w-8 h-8" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap mb-1">
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-white/20 text-white px-2.5 py-0.5 rounded-full border border-white/20">
+                        {selectedProdi.jenjang}
+                      </span>
+                      <span className="text-[10px] font-bold text-sky-200 flex items-center gap-1">
+                        <ShieldCheck className="w-3 h-3 text-sky-300" />
+                        GPM FKI UMS Terakreditasi
+                      </span>
+                    </div>
+                    <h3 className="font-black text-lg sm:text-xl text-white leading-tight truncate">
+                      {selectedProdi.name}
+                    </h3>
+                    <p className="text-[11px] text-slate-300 mt-0.5 truncate">
+                      Fakultas Komunikasi dan Informatika • Universitas Muhammadiyah Surakarta
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-white/25 px-2 py-0.5 rounded-full">
-                    {selectedProdi.jenjang}
-                  </span>
-                  <h3 className="font-extrabold text-lg mt-0.5">{selectedProdi.name}</h3>
-                </div>
+
+                <button
+                  onClick={() => setSelectedProdi(null)}
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-all shrink-0 border border-white/20"
+                  aria-label="Tutup Modal"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button
-                onClick={() => setSelectedProdi(null)}
-                className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
             </div>
 
-            {/* Content Modal */}
-            <div className="p-6 space-y-4 text-xs">
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                <div>
-                  <div className="text-[10px] text-slate-400 font-semibold">Status Akreditasi</div>
-                  <div className="font-extrabold text-slate-800 text-xs mt-0.5">{selectedProdi.akreditasi}</div>
+            {/* Scrollable Dossier Content */}
+            <div className="p-5 sm:p-6 space-y-5 overflow-y-auto text-slate-700">
+              
+              {/* Section 1: OBE & Akreditasi Intelligence Meter */}
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/50 border border-blue-100/80 shadow-2xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                  <div>
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Capaian Mutu Kurikulum OBE
+                    </div>
+                    <div className="flex items-baseline gap-2 mt-0.5">
+                      <span className="text-2xl sm:text-3xl font-black text-[#002b66]">
+                        {selectedProdi.capaianMutu}
+                      </span>
+                      <span className="text-xs font-semibold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full">
+                        Melampaui Standar (+{(selectedProdi.capaianValue - 85).toFixed(1)}%)
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="sm:text-right">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Peringkat Akreditasi
+                    </div>
+                    <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black border mt-0.5 shadow-2xs ${selectedProdi.badgeColor}`}>
+                      <Award className="w-3.5 h-3.5 text-amber-500" />
+                      <span>{selectedProdi.akreditasi}</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-[10px] text-slate-400 font-semibold">Capaian Mutu PBM</div>
-                  <div className="font-extrabold text-[#0284c7] text-sm mt-0.5">{selectedProdi.capaianMutu}</div>
+
+                {/* OBE Progress Bar */}
+                <div className="space-y-1.5">
+                  <div className="w-full bg-slate-200/90 rounded-full h-2.5 overflow-hidden p-0.5">
+                    <div 
+                      className="bg-gradient-to-r from-blue-600 via-sky-500 to-emerald-500 h-full rounded-full transition-all duration-700"
+                      style={{ width: `${selectedProdi.capaianValue}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] text-slate-500 font-medium">
+                    <span>Threshold Minimum SN-Dikti: 85.0%</span>
+                    <span className="font-bold text-slate-700">Skor FKI: {selectedProdi.capaianValue}%</span>
+                  </div>
                 </div>
               </div>
 
+              {/* Section 2: 4 Smart Compliance Checkpoints */}
               <div>
-                <div className="text-slate-400 text-[10px] font-bold uppercase mb-1">Profil & Visi Keilmuan</div>
-                <p className="text-slate-600 leading-relaxed text-xs">
+                <div className="text-[10.5px] font-black uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Kepatuhan Standar Mutu Akademik (SPMI FKI)</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+                      <FileCheck2 className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">RPS Berbasis STAR UMS</div>
+                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                        16 sesi pembelajaran terverifikasi lengkap dengan rubrik penilaian OBE.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                      <Target className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">Constructive Alignment</div>
+                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                        Sinkronisasi penuh CPL, CPMK, materi ajar, dan instrumen asesmen.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center shrink-0 mt-0.5">
+                      <BarChart3 className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">Evaluasi Dosen (EDOM)</div>
+                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                        Indeks kepuasan mahasiswa rerata <strong className="text-slate-800">{selectedProdi.edomScore}</strong> per semester.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                      <Activity className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">Siklus PPEPP SPMI</div>
+                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                        Audit mutu internal, RTM berkala, dan continuous improvement berkelanjutan.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 3: 3 Academic Statistics Strip */}
+              <div className="grid grid-cols-3 gap-3">
+                <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-center">
+                  <div className="text-[10px] text-blue-700 font-bold uppercase tracking-wider">Tenaga Pendidik</div>
+                  <div className="font-black text-slate-900 text-base sm:text-lg mt-0.5">{selectedProdi.totalDosen}</div>
+                  <div className="text-[10px] text-slate-500">Berkualifikasi S2/S3</div>
+                </div>
+                <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-center">
+                  <div className="text-[10px] text-indigo-700 font-bold uppercase tracking-wider">Beban Mengajar</div>
+                  <div className="font-black text-slate-900 text-base sm:text-lg mt-0.5">{selectedProdi.totalKelas}</div>
+                  <div className="text-[10px] text-slate-500">Semester Berjalan</div>
+                </div>
+                <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100 text-center">
+                  <div className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Kepuasan EDOM</div>
+                  <div className="font-black text-emerald-700 text-base sm:text-lg mt-0.5">{selectedProdi.edomScore}</div>
+                  <div className="text-[10px] text-slate-500">Skala Penilaian 4.00</div>
+                </div>
+              </div>
+
+              {/* Section 4: Focus & Scientific Domains */}
+              <div>
+                <div className="text-[10.5px] font-black uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Domain Riset & Fokus Keilmuan</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5 mb-2.5">
+                  {selectedProdi.fokus && selectedProdi.fokus.map((f, i) => (
+                    <span 
+                      key={i}
+                      className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/80"
+                    >
+                      {f}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-150">
                   {selectedProdi.desc}
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="p-3 rounded-xl bg-sky-50/60 border border-sky-100">
-                  <div className="text-[10px] text-sky-700 font-semibold">Dosen Terdata</div>
-                  <div className="font-black text-slate-800 text-xs mt-0.5">{selectedProdi.totalDosen}</div>
-                </div>
-                <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
-                  <div className="text-[10px] text-emerald-700 font-semibold">Kelas Semester Ini</div>
-                  <div className="font-black text-slate-800 text-xs mt-0.5">{selectedProdi.totalKelas}</div>
+              {/* Section 5: Kaprodi Executive Identity Card */}
+              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-slate-50 to-blue-50/40 border border-slate-200 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#002b66] text-white flex items-center justify-center font-black text-sm shrink-0 shadow-xs">
+                    {selectedProdi.code}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                      Ketua Program Studi (Kaprodi):
+                    </div>
+                    <div className="font-black text-xs sm:text-sm text-slate-900 truncate">
+                      {selectedProdi.kaprodi}
+                    </div>
+                    <div className="text-[11px] text-slate-500 flex items-center gap-3 mt-0.5 flex-wrap">
+                      <span>NIDN: <strong className="text-slate-700">{selectedProdi.nidn}</strong></span>
+                      <span className="text-slate-300">•</span>
+                      <span className="text-blue-700 font-medium">{selectedProdi.emailKaprodi}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-slate-100">
-                <div className="text-[10.5px] text-slate-400 font-semibold">Ketua Program Studi:</div>
-                <div className="font-bold text-slate-800 text-xs mt-0.5">{selectedProdi.kaprodi}</div>
-                <div className="text-[10px] text-slate-400">NIDN: {selectedProdi.nidn}</div>
-              </div>
+            </div>
 
-              <div className="pt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedProdi(null)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 transition-colors cursor-pointer"
-                >
-                  Tutup
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickLoginProdi(selectedProdi.emailKaprodi)}
-                  className="flex-1 py-2.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  <span>Login Kaprodi Ini</span>
-                </button>
-              </div>
+            {/* Modal Actions Footer */}
+            <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSelectedProdi(null)}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors cursor-pointer text-center"
+              >
+                Tutup Dossier
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickLoginProdi(selectedProdi.emailKaprodi)}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[#002b66] hover:bg-[#045cb4] text-white font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm hover:shadow"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>Masuk Portal Monev Sebagai Kaprodi Ini</span>
+              </button>
             </div>
           </div>
         </div>
