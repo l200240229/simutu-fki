@@ -279,8 +279,8 @@ export default function LandingPage() {
               className="px-3 py-1.5 sm:px-4 sm:py-2 bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs rounded-xl shadow-md shadow-sky-950/30 hover:shadow-lg transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer border border-sky-400/30 shrink-0 group"
             >
               <LogIn className="w-3.5 h-3.5 text-white group-hover:scale-110 transition-transform shrink-0" />
-              <span className="hidden sm:inline">Masuk ke Portal / Login</span>
-              <span className="sm:hidden font-bold">Masuk</span>
+              <span className="hidden sm:inline">Login Portal FKI</span>
+              <span className="sm:hidden font-bold">Login</span>
             </button>
           </div>
         </div>
@@ -318,7 +318,7 @@ export default function LandingPage() {
                 onClick={() => setIsLoginModalOpen(true)}
                 className="px-5 py-2.5 sm:px-6 sm:py-3.5 bg-[#0284c7] hover:bg-[#0369a1] text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-lg shadow-sky-950/40 hover:shadow-xl transition-all flex items-center gap-2 cursor-pointer border border-sky-400/30 group"
               >
-                <span>Masuk ke Sistem Aplikasi</span>
+                <span>Login Portal FKI</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </button>
 
