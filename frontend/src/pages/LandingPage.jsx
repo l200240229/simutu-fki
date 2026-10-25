@@ -46,7 +46,8 @@ import {
   TrendingUp,
   CheckCircle,
   FileText,
-  Target
+  Target,
+  Landmark
 } from 'lucide-react';
 
 export default function LandingPage() {
@@ -573,10 +574,11 @@ export default function LandingPage() {
           {/* Tab Content 1: Struktur BPM, GPM, UPM */}
           {activeSpmiSection === 'struktur' && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in duration-300">
-              <div className="bg-white p-6 rounded-2xl border border-sky-100 shadow-sm flex flex-col justify-between">
+              {/* Card 1: BPM UMS (Universitas) */}
+              <div className="bg-white p-6 rounded-2xl border border-sky-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
                 <div>
                   <div className="w-12 h-12 rounded-xl bg-[#002b66] text-white flex items-center justify-center font-black text-base mb-4 shadow-xs">
-                    1
+                    <Landmark className="w-6 h-6" />
                   </div>
                   <h3 className="font-extrabold text-base text-[#0b1b3d] mb-1">BPM UMS (Universitas)</h3>
                   <div className="text-xs text-[#0284c7] font-bold mb-3">Badan Penjaminan Mutu</div>
@@ -584,18 +586,20 @@ export default function LandingPage() {
                     Memimpin koordinasi kebijakan mutu seluruh universitas, Audit Mutu Internal (AMI), standarisasi kuesioner evaluasi mahasiswa tingkat rektorat, dan pelaporan akreditasi institusi.
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] font-semibold text-slate-400">
-                  Tingkat Rektorat UMS
+                <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
+                  <Landmark className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Tingkat Rektorat UMS</span>
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-2xl border-2 border-[#0284c7]/40 shadow-md flex flex-col justify-between relative overflow-hidden">
+              {/* Card 2: GPM FKI (Fakultas) */}
+              <div className="bg-white p-6 rounded-2xl border-2 border-[#0284c7]/40 shadow-md flex flex-col justify-between relative overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="absolute top-0 right-0 bg-[#0284c7] text-white text-[9.5px] font-black px-3 py-1 rounded-bl-xl uppercase tracking-wider">
                   Fakultas
                 </div>
                 <div>
                   <div className="w-12 h-12 rounded-xl bg-[#0284c7] text-white flex items-center justify-center font-black text-base mb-4 shadow-xs">
-                    2
+                    <ShieldCheck className="w-6 h-6" />
                   </div>
                   <h3 className="font-extrabold text-base text-[#0b1b3d] mb-1">GPM FKI (Fakultas)</h3>
                   <div className="text-xs text-[#0284c7] font-bold mb-3">Gugus Penjaminan Mutu</div>
@@ -603,15 +607,17 @@ export default function LandingPage() {
                     Unit pelaksana penjaminan mutu di tingkat Fakultas Komunikasi dan Informatika yang mengawal monev pembelajaran, verifikasi berkas RPS, sinkronisasi STAR UMS, dan Rapat Tinjauan Manajemen (RTM).
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] font-bold text-[#0284c7]">
-                  Pengendali Sistem Ini
+                <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] font-bold text-[#0284c7] flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0284c7]" />
+                  <span>Pengendali Sistem Ini</span>
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-2xl border border-emerald-100 shadow-sm flex flex-col justify-between">
+              {/* Card 3: UPM Prodi (Program Studi) */}
+              <div className="bg-white p-6 rounded-2xl border border-emerald-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
                 <div>
                   <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-base mb-4 shadow-xs">
-                    3
+                    <GraduationCap className="w-6 h-6" />
                   </div>
                   <h3 className="font-extrabold text-base text-[#0b1b3d] mb-1">UPM Prodi (Program Studi)</h3>
                   <div className="text-xs text-emerald-700 font-bold mb-3">Unit Penjaminan Mutu</div>
@@ -619,8 +625,9 @@ export default function LandingPage() {
                     Unit pelaksana teknis pada masing-masing 6 Program Studi FKI untuk mengawal proses belajar mengajar mingguan, bimbingan akademik, dan tindak lanjut rekomendasi kuesioner mahasiswa.
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] font-semibold text-slate-400">
-                  Tingkat 6 Program Studi
+                <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Tingkat 6 Program Studi</span>
                 </div>
               </div>
             </div>
