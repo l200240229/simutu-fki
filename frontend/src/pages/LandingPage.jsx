@@ -48,7 +48,6 @@ import {
   FileText,
   Target,
   Landmark,
-  ArrowLeft,
   Clock,
   Building2,
   UserCheck,
@@ -417,14 +416,7 @@ export default function LandingPage() {
               {PAGE_HEADERS[activePage].desc}
             </p>
 
-            <button
-              type="button"
-              onClick={() => navigateTo('beranda')}
-              className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke Beranda</span>
-            </button>
+
           </div>
         </section>
       )}
