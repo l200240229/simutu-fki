@@ -7,6 +7,7 @@ import gedungFki from '../assets/gedung-fki.png';
 import heroStudent3d from '../assets/hero-student-3d.jpg';
 import ctaLaptopMockup from '../assets/cta-laptop-mockup.jpg';
 import dekanEndahSudarmilah from '../assets/dekan-endah-sudarmilah.webp';
+import logoProdiInformatika from '../assets/logo/prodi/logo-informatika.png';
 import { 
   Code2, 
   Smartphone, 
@@ -71,7 +72,7 @@ export default function LandingPage() {
       badgeColor: 'bg-sky-50 text-sky-700 border-sky-200',
       iconBg: 'bg-[#0284c7]',
       icon: Code2,
-      logo: null, // Siap diganti jika logo prodi diunggah
+      logo: logoProdiInformatika, // Logo resmi Prodi Teknik Informatika UMS
       kaprodi: 'Dedi Gunawan, S.T., M.Sc., Ph.D.',
       nidn: '0614058201',
       emailKaprodi: 'dedi.gunawan@ums.ac.id',
@@ -392,7 +393,7 @@ export default function LandingPage() {
                   <div>
                     {/* Top Row: Colored Square Icon + Title */}
                     <div className="flex items-start gap-4 mb-4">
-                      <div className={`w-14 h-14 rounded-2xl ${prodi.logo ? 'bg-white border border-slate-200/80 p-2.5' : prodi.iconBg} text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}>
+                      <div className={`${prodi.logo ? 'w-20 sm:w-24 h-14 bg-white border border-slate-200/90 px-2 py-1' : `w-14 h-14 ${prodi.iconBg} text-white`} rounded-2xl flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}>
                         {prodi.logo ? (
                           <img src={prodi.logo} alt={prodi.name} className="w-full h-full object-contain" />
                         ) : (
@@ -833,7 +834,7 @@ export default function LandingPage() {
             {/* Header Modal */}
             <div className={`p-6 ${selectedProdi.iconBg} text-white flex items-center justify-between`}>
               <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-2xl ${selectedProdi.logo ? 'bg-white p-2 border border-white/50 shadow-xs' : 'bg-white/20 backdrop-blur-xs text-white'} flex items-center justify-center font-black shrink-0`}>
+                <div className={`h-12 ${selectedProdi.logo ? 'w-24 sm:w-28 bg-white px-2.5 py-1.5 border border-white/60 shadow-xs' : 'w-12 bg-white/20 backdrop-blur-xs text-white'} rounded-2xl flex items-center justify-center font-black shrink-0`}>
                   {selectedProdi.logo ? (
                     <img src={selectedProdi.logo} alt={selectedProdi.name} className="w-full h-full object-contain" />
                   ) : (
