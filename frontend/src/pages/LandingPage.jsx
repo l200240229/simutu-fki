@@ -9,6 +9,8 @@ import ctaLaptopMockup from '../assets/cta-laptop-mockup.jpg';
 import dekanEndahSudarmilah from '../assets/dekan-endah-sudarmilah.webp';
 import logoProdiInformatika from '../assets/logo/prodi/logo-informatika.png';
 import logoProdiIlkom from '../assets/logo/prodi/logo-ilkom.png';
+import logoProdiSI from '../assets/logo/prodi/logo-si.png';
+import logoProdiMkom from '../assets/logo/prodi/logo-mkom.png';
 import { 
   Code2, 
   Smartphone, 
@@ -109,7 +111,7 @@ export default function LandingPage() {
       badgeColor: 'bg-violet-50 text-violet-700 border-violet-200',
       iconBg: 'bg-violet-500',
       icon: Layers,
-      logo: null, // Siap diganti jika logo prodi diunggah
+      logo: logoProdiSI, // Logo resmi Sistem Informasi UMS (Transparent BG)
       kaprodi: 'Dr. Eng. Yusuf Sulistyo Nugroho, S.T., M.Eng.',
       nidn: '0614078701',
       emailKaprodi: 'yusuf.sulistyo@ums.ac.id',
@@ -145,7 +147,7 @@ export default function LandingPage() {
       badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
       iconBg: 'bg-rose-500',
       icon: Settings2,
-      logo: null, // Siap diganti jika logo prodi diunggah
+      logo: logoProdiMkom, // Logo resmi Magister Informatika UMS (Transparent BG)
       kaprodi: 'Dr. Fajar Suryawan, S.T., M.Eng.Sc.',
       nidn: '0612067701',
       emailKaprodi: 'fajar.suryawan@ums.ac.id',
