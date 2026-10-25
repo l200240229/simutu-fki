@@ -8,6 +8,7 @@ import heroStudent3d from '../assets/hero-student-3d.jpg';
 import ctaLaptopMockup from '../assets/cta-laptop-mockup.jpg';
 import dekanEndahSudarmilah from '../assets/dekan-endah-sudarmilah.webp';
 import logoProdiInformatika from '../assets/logo/prodi/logo-informatika.png';
+import logoProdiIlkom from '../assets/logo/prodi/logo-ilkom.png';
 import { 
   Code2, 
   Smartphone, 
@@ -90,7 +91,7 @@ export default function LandingPage() {
       badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       iconBg: 'bg-emerald-500',
       icon: Smartphone,
-      logo: null, // Siap diganti jika logo prodi diunggah
+      logo: logoProdiIlkom, // Logo resmi Prodi Ilmu Komunikasi UMS (Transparent BG)
       kaprodi: 'Sidiq Setyawan, S.I.Kom., M.I.Kom.',
       nidn: '0628048402',
       emailKaprodi: 'sidiq.setyawan@ums.ac.id',
