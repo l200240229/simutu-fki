@@ -149,6 +149,8 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
     localStorage.removeItem('fki_user');
     localStorage.removeItem('fki_auth_token');
+    window.history.replaceState(null, '', '/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (

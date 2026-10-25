@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth, DEMO_ACCOUNTS } from '../context/AuthContext';
 import logoUms from '../assets/logo/logo-ums.png';
 import logoFki from '../assets/logo/logo-fki.png';
@@ -49,6 +49,17 @@ export default function LandingPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedProdi, setSelectedProdi] = useState(null);
   const [activeSpmiSection, setActiveSpmiSection] = useState('struktur'); // 'struktur' | 'ppepp' | 'indikator'
+
+  // Pastikan URL selalu bersih sebagai Halaman Utama ('/') tanpa '#layanan' atau hash sisa lainnya
+  useEffect(() => {
+    if (window.location.hash) {
+      const validSectionHashes = ['#prodi', '#spmi', '#indikator', '#tentang'];
+      if (!validSectionHashes.includes(window.location.hash)) {
+        window.history.replaceState(null, '', window.location.pathname || '/');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  }, []);
 
   // 6 Program Studi FKI UMS (Layout 2 baris x 3 kolom seperti referensi)
   const prodiList = [
@@ -182,18 +193,37 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 bg-[#001f4d]/95 backdrop-blur-md border-b border-white/10 shadow-md">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
           {/* Brand Logo & Name */}
-          <div className="flex items-center min-w-0 shrink">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              window.history.replaceState(null, '', '/');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center min-w-0 shrink cursor-pointer group"
+            title="Beranda Utama Sistem FKI"
+          >
             <img 
               src={logoFkiWhiteBanner} 
               alt="Fakultas Komunikasi & Informatika UMS" 
-              className="h-8 sm:h-9 md:h-10 w-auto object-contain shrink-0" 
+              className="h-8 sm:h-9 md:h-10 w-auto object-contain shrink-0 group-hover:opacity-95 transition-opacity" 
             />
-          </div>
+          </a>
 
           {/* Navigation Links & Login CTA */}
           <div className="flex items-center gap-4 shrink-0">
             <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-xs font-semibold text-slate-200">
-              <a href="#beranda" className="px-3 py-1.5 rounded-lg text-white bg-white/10 hover:bg-white/15 transition-colors">Beranda</a>
+              <a 
+                href="/" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.history.replaceState(null, '', '/');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="px-3 py-1.5 rounded-lg text-white bg-white/10 hover:bg-white/15 transition-colors cursor-pointer"
+              >
+                Beranda
+              </a>
               <a href="#prodi" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">6 Program Studi</a>
               <a href="#spmi" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">Siklus PPEPP</a>
               <a href="#indikator" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">Standar Mutu</a>
