@@ -389,55 +389,44 @@ export default function LandingPage() {
       {/* BANNER JUDUL HALAMAN (untuk semua halaman selain Beranda) */}
       {/* ========================================================= */}
       {activePage !== 'beranda' && PAGE_HEADERS[activePage] && (
-        <section className="relative overflow-hidden bg-gradient-to-r from-[#001738] via-[#00224f] to-[#002e6b] text-white pt-7 sm:pt-9 pb-8 sm:pb-10 border-b border-white/10 shadow-md">
-          {/* Subtle Ambient Glows */}
-          <div className="absolute -right-20 -top-20 w-96 h-96 bg-[#045cb4]/20 rounded-full blur-3xl pointer-events-none"></div>
-          <div className="absolute left-1/3 bottom-0 w-80 h-80 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <section className="relative overflow-hidden bg-[#001738] text-white pt-10 sm:pt-14 pb-12 sm:pb-16 border-b border-white/10 shadow-md">
+          {/* Background Image: Dinding Lobi Resmi FKI UMS di belakang warna biru */}
+          <img
+            src={bannerFkiWall}
+            alt="Lobi Utama Fakultas Komunikasi dan Informatika UMS"
+            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+          />
 
+          {/* Lapisan Warna Biru Khas UMS di depan gambar */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#001433]/95 via-[#001f4d]/88 to-[#002e6b]/75 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#001433]/60 via-transparent to-transparent pointer-events-none" />
+
+          {/* Konten Hero Banner */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-              {/* Text Column */}
-              <div className="lg:col-span-7 space-y-3">
-                <div className="flex items-center gap-1.5 text-[11px] text-sky-200 font-medium">
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('beranda')}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Beranda
-                  </button>
-                  <ChevronRight className="w-3 h-3 text-sky-300/70" />
-                  <span className="text-white font-semibold">
-                    {PUBLIC_PAGES.find((p) => p.key === activePage)?.label}
-                  </span>
-                </div>
-
-                <div className="text-[11px] font-bold text-sky-300 tracking-[0.2em] uppercase">
-                  {PAGE_HEADERS[activePage].eyebrow}
-                </div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight">
-                  {PAGE_HEADERS[activePage].title}
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
-                  {PAGE_HEADERS[activePage].desc}
-                </p>
+            <div className="max-w-3xl space-y-3">
+              <div className="flex items-center gap-1.5 text-[11px] text-sky-200 font-medium">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('beranda')}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Beranda
+                </button>
+                <ChevronRight className="w-3 h-3 text-sky-300/70" />
+                <span className="text-white font-semibold">
+                  {PUBLIC_PAGES.find((p) => p.key === activePage)?.label}
+                </span>
               </div>
 
-              {/* Photo Showcase Column */}
-              <div className="lg:col-span-5">
-                <div className="relative rounded-2xl overflow-hidden border border-white/20 shadow-2xl shadow-black/50 group bg-slate-900/40 backdrop-blur-xs">
-                  <img
-                    src={bannerFkiWall}
-                    alt="Lobi Utama Fakultas Komunikasi dan Informatika UMS"
-                    className="w-full h-auto object-cover transform group-hover:scale-102 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none"></div>
-                  <div className="absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between text-[11px] text-white drop-shadow">
-                    <span className="font-semibold text-white/95">Lobi Utama Gedung FKI UMS</span>
-                    <span className="text-[10px] text-sky-200 bg-white/20 px-2 py-0.5 rounded-full backdrop-blur-xs">Kampus 2</span>
-                  </div>
-                </div>
+              <div className="text-[11px] font-bold text-sky-300 tracking-[0.2em] uppercase">
+                {PAGE_HEADERS[activePage].eyebrow}
               </div>
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight text-white drop-shadow-sm">
+                {PAGE_HEADERS[activePage].title}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-2xl">
+                {PAGE_HEADERS[activePage].desc}
+              </p>
             </div>
           </div>
         </section>
