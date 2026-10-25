@@ -6,7 +6,6 @@ import logoFkiWhiteBanner from '../assets/logo/logo-fki-white-banner.png';
 import gedungFki from '../assets/gedung-fki.png';
 import heroStudent3d from '../assets/hero-student-3d.jpg';
 import ctaLaptopMockup from '../assets/cta-laptop-mockup.jpg';
-import HeroMuhammadiyahMotif from '../components/HeroMuhammadiyahMotif';
 import { 
   Code2, 
   Smartphone, 
@@ -250,9 +249,6 @@ export default function LandingPage() {
 
         {/* Ambient Backlight Glow Radiating Behind Building */}
         <div className="absolute bottom-0 right-0 w-[500px] sm:w-[650px] lg:w-[850px] xl:w-[1000px] h-[380px] sm:h-[480px] lg:h-[550px] xl:h-[650px] bg-gradient-to-tr from-[#045cb4]/40 via-sky-400/25 to-transparent rounded-full blur-3xl pointer-events-none z-0"></div>
-
-        {/* Motif Artefak Resmi Pendidikan Muhammadiyah & Teknologi Informatika FKI */}
-        <HeroMuhammadiyahMotif />
 
         {/* Left Content Container: Aligned with max-w-7xl & Header Navbar */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full pt-2 sm:pt-4">
