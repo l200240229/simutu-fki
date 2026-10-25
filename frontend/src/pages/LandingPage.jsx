@@ -389,22 +389,22 @@ export default function LandingPage() {
       {/* BANNER JUDUL HALAMAN (untuk semua halaman selain Beranda) */}
       {/* ========================================================= */}
       {activePage !== 'beranda' && PAGE_HEADERS[activePage] && (
-        <section className="relative overflow-hidden bg-[#001738] text-white pt-10 sm:pt-14 pb-12 sm:pb-16 border-b border-white/10 shadow-md">
-          {/* Background Image: Dinding Lobi Resmi FKI UMS di belakang warna biru */}
+        <section className="relative overflow-hidden bg-slate-900 text-white pt-10 sm:pt-14 pb-12 sm:pb-16 border-b border-white/10 shadow-md">
+          {/* Background Image: Dinding Lobi Resmi FKI UMS di belakang warna biru (Diterangkan & Tajam) */}
           <img
             src={bannerFkiWall}
             alt="Lobi Utama Fakultas Komunikasi dan Informatika UMS"
-            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none filter brightness-110 contrast-105"
           />
 
-          {/* Lapisan Warna Biru Khas UMS di depan gambar */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#001433]/95 via-[#001f4d]/88 to-[#002e6b]/75 pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#001433]/60 via-transparent to-transparent pointer-events-none" />
+          {/* Lapisan Warna Biru Khas UMS yang lebih terang & jernih */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#001433]/80 via-[#001f4d]/55 to-[#002e6b]/35 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#001433]/35 via-transparent to-transparent pointer-events-none" />
 
           {/* Konten Hero Banner */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="max-w-3xl space-y-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-sky-200 font-medium">
+              <div className="flex items-center gap-1.5 text-[11px] text-sky-200 font-medium drop-shadow-sm">
                 <button
                   type="button"
                   onClick={() => navigateTo('beranda')}
@@ -412,19 +412,19 @@ export default function LandingPage() {
                 >
                   Beranda
                 </button>
-                <ChevronRight className="w-3 h-3 text-sky-300/70" />
+                <ChevronRight className="w-3 h-3 text-sky-300" />
                 <span className="text-white font-semibold">
                   {PUBLIC_PAGES.find((p) => p.key === activePage)?.label}
                 </span>
               </div>
 
-              <div className="text-[11px] font-bold text-sky-300 tracking-[0.2em] uppercase">
+              <div className="text-[11px] font-bold text-sky-300 tracking-[0.2em] uppercase drop-shadow-sm">
                 {PAGE_HEADERS[activePage].eyebrow}
               </div>
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight text-white drop-shadow-sm">
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
                 {PAGE_HEADERS[activePage].title}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-sm text-slate-100 font-medium leading-relaxed max-w-2xl drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
                 {PAGE_HEADERS[activePage].desc}
               </p>
             </div>
