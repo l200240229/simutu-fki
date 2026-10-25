@@ -71,6 +71,22 @@ export default function LandingPage() {
     }
   }, []);
 
+  // Kunci scroll halaman belakang saat modal sedang terbuka agar background tidak ikut bergerak
+  useEffect(() => {
+    if (selectedProdi || isLoginModalOpen) {
+      const originalBodyOverflow = document.body.style.overflow;
+      const originalHtmlOverflow = document.documentElement.style.overflow;
+      
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+
+      return () => {
+        document.body.style.overflow = originalBodyOverflow;
+        document.documentElement.style.overflow = originalHtmlOverflow;
+      };
+    }
+  }, [selectedProdi, isLoginModalOpen]);
+
   // 6 Program Studi FKI UMS (Layout 2 baris x 3 kolom seperti referensi)
   const prodiList = [
     {
@@ -915,11 +931,11 @@ export default function LandingPage() {
       {/* ========================================================= */}
       {selectedProdi && (
         <div 
-          className="fixed inset-0 z-50 bg-[#001428]/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-[#001428]/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-200"
           onClick={() => setSelectedProdi(null)}
         >
           <div 
-            className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-slate-200/90 overflow-hidden my-auto animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]"
+            className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-slate-200/90 overflow-hidden my-auto animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh] overscroll-contain"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header Modal: Deep UMS Navy & Official Affiliation */}
@@ -966,7 +982,7 @@ export default function LandingPage() {
             </div>
 
             {/* Scrollable Dossier Content */}
-            <div className="p-5 sm:p-6 space-y-5 overflow-y-auto text-slate-700">
+            <div className="p-5 sm:p-6 space-y-5 overflow-y-auto overscroll-contain text-slate-700">
               
               {/* Section 1: OBE & Akreditasi Intelligence Meter */}
               <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/50 border border-blue-100/80 shadow-2xs">
@@ -1158,8 +1174,8 @@ export default function LandingPage() {
       {/* 9. MODAL LOGIN (Demo Peran & Manual Email UMS)             */}
       {/* ========================================================= */}
       {isLoginModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overscroll-contain">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 max-h-[90vh] flex flex-col overscroll-contain">
             {/* Header Modal */}
             <div className="bg-[#0b1b3d] text-white p-5 flex items-center justify-between border-b-2 border-[#0284c7] shrink-0">
               <div className="flex items-center gap-2.5">
@@ -1180,7 +1196,7 @@ export default function LandingPage() {
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 overflow-y-auto space-y-4 text-xs">
+            <div className="p-6 overflow-y-auto overscroll-contain space-y-4 text-xs">
               {/* Tab Selector */}
               <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-center font-bold text-xs">
                 <button
