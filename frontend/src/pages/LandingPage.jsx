@@ -876,7 +876,7 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-300 font-medium">
             <div className="flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-              <span>Kartasura, Sukoharjo, Jawa Tengah</span>
+              <span>Kampus 2 UMS, Jl. A. Yani, Pabelan, Kartasura</span>
             </div>
             <span className="text-slate-600 hidden sm:inline">|</span>
             <div className="flex items-center gap-1.5">
