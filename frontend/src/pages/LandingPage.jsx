@@ -47,8 +47,59 @@ import {
   CheckCircle,
   FileText,
   Target,
-  Landmark
+  Landmark,
+  ArrowLeft,
+  Clock
 } from 'lucide-react';
+
+// Daftar halaman publik (multi-halaman berbasis hash agar aman di semua hosting)
+const PUBLIC_PAGES = [
+  { key: 'beranda', label: 'Beranda', hash: '' },
+  { key: 'prodi', label: '6 Program Studi', hash: '#/program-studi' },
+  { key: 'ppepp', label: 'Siklus PPEPP', hash: '#/siklus-ppepp' },
+  { key: 'standar', label: 'Standar Mutu', hash: '#/standar-mutu' },
+  { key: 'dekanat', label: 'Komitmen Dekanat', hash: '#/komitmen-dekanat' },
+];
+
+// Kompatibilitas tautan lama (#prodi, #spmi, dst.)
+const LEGACY_HASHES = {
+  '#prodi': 'prodi',
+  '#spmi': 'ppepp',
+  '#indikator': 'standar',
+  '#tentang': 'dekanat',
+};
+
+// Judul banner untuk setiap halaman selain Beranda
+const PAGE_HEADERS = {
+  prodi: {
+    eyebrow: 'Direktori Program Studi',
+    title: '6 Program Studi FKI UMS',
+    desc: 'Profil mutu akademik setiap program studi: status akreditasi, pimpinan prodi, sumber daya dosen, kelas perkuliahan, dan fokus keilmuan.',
+  },
+  ppepp: {
+    eyebrow: 'Sistem Penjaminan Mutu Internal (SPMI)',
+    title: 'Struktur Penjaminan Mutu & Siklus PPEPP',
+    desc: 'Penyelenggaraan sistem penjaminan mutu internal berjenjang dari universitas hingga program studi sesuai pedoman baku UMS.',
+  },
+  standar: {
+    eyebrow: 'Standar Sasaran Mutu PBM',
+    title: 'Standar Mutu Proses Belajar Mengajar',
+    desc: 'Lima indikator sasaran mutu yang menjadi tolok ukur evaluasi perkuliahan di seluruh program studi FKI UMS.',
+  },
+  dekanat: {
+    eyebrow: 'Kepemimpinan & Integritas Akademik',
+    title: 'Komitmen Dekanat FKI UMS',
+    desc: 'Fakultas Komunikasi dan Informatika terus menjaga kepercayaan publik melalui penyelenggaraan perkuliahan yang terpantau secara transparan dan akuntabel.',
+  },
+};
+
+const getPageFromHash = () => {
+  const hash = window.location.hash;
+  if (!hash) return 'beranda';
+  const found = PUBLIC_PAGES.find((p) => p.hash && p.hash === hash);
+  if (found) return found.key;
+  return LEGACY_HASHES[hash] || 'beranda';
+};
 
 export default function LandingPage() {
   const { loginWithDemo } = useAuth();
@@ -58,17 +109,38 @@ export default function LandingPage() {
   const [passwordInput, setPasswordInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedProdi, setSelectedProdi] = useState(null);
-  const [activeSpmiSection, setActiveSpmiSection] = useState('struktur'); // 'struktur' | 'ppepp' | 'indikator'
+  const [activePage, setActivePage] = useState(getPageFromHash); // 'beranda' | 'prodi' | 'ppepp' | 'standar' | 'dekanat'
+  const [prodiFilter, setProdiFilter] = useState('semua'); // 'semua' | 'sarjana' | 'pascasarjana'
 
-  // Pastikan URL selalu bersih sebagai Halaman Utama ('/') tanpa '#layanan' atau hash sisa lainnya
-  useEffect(() => {
-    if (window.location.hash) {
-      const validSectionHashes = ['#prodi', '#spmi', '#indikator', '#tentang'];
-      if (!validSectionHashes.includes(window.location.hash)) {
-        window.history.replaceState(null, '', window.location.pathname || '/');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+  // Navigasi antar halaman publik
+  const navigateTo = (pageKey) => {
+    const page = PUBLIC_PAGES.find((p) => p.key === pageKey) || PUBLIC_PAGES[0];
+    const url = page.hash || (window.location.pathname || '/');
+    if (window.location.hash !== page.hash) {
+      window.history.pushState(null, '', url);
     }
+    setActivePage(page.key);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  // Sinkronkan halaman dengan tombol Back/Forward browser & normalisasi hash lama
+  useEffect(() => {
+    const initial = getPageFromHash();
+    const page = PUBLIC_PAGES.find((p) => p.key === initial);
+    if (window.location.hash && page && window.location.hash !== page.hash) {
+      window.history.replaceState(null, '', page.hash || (window.location.pathname || '/'));
+    }
+
+    const handleNav = () => {
+      setActivePage(getPageFromHash());
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('popstate', handleNav);
+    window.addEventListener('hashchange', handleNav);
+    return () => {
+      window.removeEventListener('popstate', handleNav);
+      window.removeEventListener('hashchange', handleNav);
+    };
   }, []);
 
   // Kunci scroll halaman belakang saat modal sedang terbuka agar background tidak ikut bergerak
@@ -241,8 +313,7 @@ export default function LandingPage() {
             href="/"
             onClick={(e) => {
               e.preventDefault();
-              window.history.replaceState(null, '', '/');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              navigateTo('beranda');
             }}
             className="flex items-center min-w-0 shrink cursor-pointer group"
             title="Beranda Utama Sistem FKI"
@@ -257,21 +328,24 @@ export default function LandingPage() {
           {/* Navigation Links & Login CTA */}
           <div className="flex items-center gap-4 shrink-0">
             <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-xs font-semibold text-slate-200">
-              <a 
-                href="/" 
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.history.replaceState(null, '', '/');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="px-3 py-1.5 rounded-lg text-white bg-white/10 hover:bg-white/15 transition-colors cursor-pointer"
-              >
-                Beranda
-              </a>
-              <a href="#prodi" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">6 Program Studi</a>
-              <a href="#spmi" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">Siklus PPEPP</a>
-              <a href="#indikator" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">Standar Mutu</a>
-              <a href="#tentang" className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/10 transition-colors">Komitmen Dekanat</a>
+              {PUBLIC_PAGES.map((page) => (
+                <a
+                  key={page.key}
+                  href={page.hash || '/'}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(page.key);
+                  }}
+                  aria-current={activePage === page.key ? 'page' : undefined}
+                  className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                    activePage === page.key
+                      ? 'text-white bg-white/15'
+                      : 'hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {page.label}
+                </a>
+              ))}
             </nav>
 
             <button
@@ -284,8 +358,78 @@ export default function LandingPage() {
             </button>
           </div>
         </div>
+
+        {/* Mobile / Tablet Navigation (scroll horizontal) */}
+        <nav className="lg:hidden border-t border-white/10 overflow-x-auto">
+          <div className="flex items-center gap-1 px-4 py-2 text-xs font-semibold text-slate-200 w-max">
+            {PUBLIC_PAGES.map((page) => (
+              <a
+                key={page.key}
+                href={page.hash || '/'}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo(page.key);
+                }}
+                className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                  activePage === page.key ? 'text-white bg-white/15' : 'hover:text-white hover:bg-white/10'
+                }`}
+              >
+                {page.label}
+              </a>
+            ))}
+          </div>
+        </nav>
       </header>
 
+      {/* ========================================================= */}
+      {/* BANNER JUDUL HALAMAN (untuk semua halaman selain Beranda) */}
+      {/* ========================================================= */}
+      {activePage !== 'beranda' && PAGE_HEADERS[activePage] && (
+        <section className="relative overflow-hidden bg-gradient-to-r from-[#001738] via-[#002b66] to-[#045cb4] text-white">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.10),transparent_60%)] pointer-events-none" />
+          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            {/* Breadcrumb */}
+            <div className="flex items-center gap-1.5 text-[11px] text-sky-200 font-medium mb-4">
+              <button
+                type="button"
+                onClick={() => navigateTo('beranda')}
+                className="hover:text-white transition-colors cursor-pointer"
+              >
+                Beranda
+              </button>
+              <ChevronRight className="w-3 h-3" />
+              <span className="text-white font-semibold">
+                {PUBLIC_PAGES.find((p) => p.key === activePage)?.label}
+              </span>
+            </div>
+
+            <div className="text-[11px] font-bold text-sky-300 tracking-[0.2em] uppercase mb-2">
+              {PAGE_HEADERS[activePage].eyebrow}
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight max-w-3xl">
+              {PAGE_HEADERS[activePage].title}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 mt-3 max-w-2xl leading-relaxed">
+              {PAGE_HEADERS[activePage].desc}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => navigateTo('beranda')}
+              className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Kembali ke Beranda</span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* ========================================================= */}
+      {/* HALAMAN: BERANDA                                          */}
+      {/* ========================================================= */}
+      {activePage === 'beranda' && (
+      <>
       {/* 2. HERO SECTION RESMI UMS DENGAN GEDUNG SITI WALIDAH & GEDUNG FKI */}
       <section id="beranda" className="relative overflow-hidden bg-gradient-to-b from-[#001f4d] via-[#002b66] to-[#001a40] text-white pt-8 sm:pt-10 lg:pt-12 pb-0 min-h-[480px] sm:min-h-[520px] lg:min-h-[470px] xl:min-h-[530px] 2xl:min-h-[600px] flex flex-col justify-between">
         {/* Subtle Background Glows */}
@@ -323,7 +467,11 @@ export default function LandingPage() {
               </button>
 
               <a
-                href="#prodi"
+                href="#/program-studi"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('prodi');
+                }}
                 className="px-5 py-2.5 sm:px-5 sm:py-3.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/20 text-white transition-colors flex items-center gap-2"
               >
                 <span>Jelajahi 6 Program Studi</span>
@@ -397,14 +545,10 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* 4. SECTION: 6 PROGRAM STUDI CARDS GRID (Sesuai Layout)    */}
-      {/* ========================================================= */}
-      <section id="prodi" className="pt-16 pb-20 sm:pt-20 sm:pb-28 bg-white">
+      {/* Jelajahi Halaman Portal (Quick Access ke halaman lain) */}
+      <section className="pt-16 pb-6 sm:pt-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Section Header (Centered Sesuai Referensi) */}
-          <div className="text-center max-w-2xl mx-auto mb-16">
+          <div className="text-center max-w-2xl mx-auto mb-12">
             <div className="text-xs font-bold text-[#0284c7] tracking-[0.2em] uppercase mb-2">
               MENGAPA PENJAMINAN MUTU FKI UMS?
             </div>
@@ -417,9 +561,81 @@ export default function LandingPage() {
             </p>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              { key: 'prodi', icon: GraduationCap, color: 'bg-[#0284c7]', title: '6 Program Studi', desc: 'Profil akreditasi, pimpinan prodi, dosen, dan fokus keilmuan jenjang S1, S2, dan S3.' },
+              { key: 'ppepp', icon: ShieldCheck, color: 'bg-[#002b66]', title: 'Siklus PPEPP', desc: 'Struktur BPM - GPM - UPM dan lima tahap Penetapan hingga Peningkatan mutu.' },
+              { key: 'standar', icon: Target, color: 'bg-emerald-600', title: 'Standar Mutu', desc: 'Lima indikator sasaran mutu proses belajar mengajar beserta target capaiannya.' },
+              { key: 'dekanat', icon: Award, color: 'bg-amber-500', title: 'Komitmen Dekanat', desc: 'Arah kepemimpinan dan pilar komitmen akademik pimpinan fakultas.' },
+            ].map((item) => {
+              const ItemIcon = item.icon;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => navigateTo(item.key)}
+                  className="group text-left bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:shadow-lg hover:-translate-y-1 hover:border-[#0284c7]/50 transition-all duration-300 cursor-pointer flex flex-col"
+                >
+                  <div className={`w-11 h-11 rounded-xl ${item.color} text-white flex items-center justify-center mb-4 shadow-xs`}>
+                    <ItemIcon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-extrabold text-sm text-[#0b1b3d] group-hover:text-[#0284c7] transition-colors">{item.title}</h3>
+                  <p className="text-[11.5px] text-slate-500 leading-relaxed mt-1.5 flex-grow">{item.desc}</p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold text-[#0284c7]">
+                    Buka Halaman
+                    <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+      </>
+      )}
+
+      {/* ========================================================= */}
+      {/* HALAMAN: 6 PROGRAM STUDI                                  */}
+      {/* ========================================================= */}
+      {activePage === 'prodi' && (
+      <section id="prodi" className="pt-10 pb-20 sm:pt-12 sm:pb-24 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          {/* Filter Jenjang */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div className="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200 text-xs font-bold w-fit">
+              {[
+                { key: 'semua', label: 'Semua Jenjang' },
+                { key: 'sarjana', label: 'Sarjana (S1)' },
+                { key: 'pascasarjana', label: 'Pascasarjana (S2 & S3)' },
+              ].map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setProdiFilter(f.key)}
+                  className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
+                    prodiFilter === f.key ? 'bg-[#0284c7] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <div className="text-xs text-slate-500 flex items-center gap-1.5">
+              <Info className="w-3.5 h-3.5 text-slate-400" />
+              <span>Klik kartu untuk melihat profil mutu lengkap program studi.</span>
+            </div>
+          </div>
+
           {/* 6 Cards Grid (Executive Academic Intelligence Style) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-            {prodiList.map((prodi, idx) => {
+            {prodiList
+              .filter((prodi) => {
+                if (prodiFilter === 'sarjana') return prodi.jenjang.startsWith('Sarjana');
+                if (prodiFilter === 'pascasarjana') return !prodi.jenjang.startsWith('Sarjana');
+                return true;
+              })
+              .map((prodi, idx) => {
               const IconComponent = prodi.icon;
               return (
                 <div
@@ -532,63 +748,25 @@ export default function LandingPage() {
 
         </div>
       </section>
+      )}
 
       {/* ========================================================= */}
-      {/* 5. TATA KELOLA SPMI, PPEPP, & 5 INDIKATOR (Eksplorasi)    */}
+      {/* HALAMAN: SIKLUS PPEPP (Struktur + 5 Tahap) & STANDAR MUTU  */}
       {/* ========================================================= */}
-      <section id="spmi" className="py-20 bg-slate-50/70 border-t border-b border-slate-200/80">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <div className="text-xs font-bold text-[#0284c7] tracking-[0.2em] uppercase mb-2">
-              SISTEM PENJAMINAN MUTU INTERNAL (SPMI)
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-[#0b1b3d] tracking-tight">
-              Struktur Penjaminan Mutu & Siklus PPEPP UMS
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-2">
-              Penyelenggaraan sistem penjaminan mutu internal berjenjang dari universitas hingga program studi sesuai pedoman baku UMS.
-            </p>
-          </div>
+      {(activePage === 'ppepp' || activePage === 'standar') && (
+      <section id="spmi" className="py-14 sm:py-16 bg-slate-50/70 border-b border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
-          {/* Tab Navigation */}
-          <div className="flex justify-center mb-8">
-            <div className="inline-flex p-1 bg-white rounded-2xl border border-slate-200 shadow-2xs text-xs font-bold">
-              <button
-                onClick={() => setActiveSpmiSection('struktur')}
-                className={`px-5 py-2.5 rounded-xl transition-all cursor-pointer ${
-                  activeSpmiSection === 'struktur' 
-                    ? 'bg-[#0284c7] text-white shadow-xs' 
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                3 Tingkat Struktur (BPM - GPM - UPM)
-              </button>
-              <button
-                onClick={() => setActiveSpmiSection('ppepp')}
-                className={`px-5 py-2.5 rounded-xl transition-all cursor-pointer ${
-                  activeSpmiSection === 'ppepp' 
-                    ? 'bg-[#0284c7] text-white shadow-xs' 
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                5 Tahap Siklus PPEPP
-              </button>
-              <button
-                onClick={() => setActiveSpmiSection('indikator')}
-                className={`px-5 py-2.5 rounded-xl transition-all cursor-pointer ${
-                  activeSpmiSection === 'indikator' 
-                    ? 'bg-[#0284c7] text-white shadow-xs' 
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                5 Standar Sasaran Mutu PBM
-              </button>
+          {/* Sub-judul: Struktur Organisasi Mutu */}
+          {activePage === 'ppepp' && (
+            <div>
+              <div className="text-xs font-bold text-[#0284c7] tracking-[0.2em] uppercase mb-1.5">Struktur Organisasi Mutu</div>
+              <h2 className="text-xl sm:text-2xl font-black text-[#0b1b3d] tracking-tight">3 Tingkat Penjaminan Mutu (BPM - GPM - UPM)</h2>
             </div>
-          </div>
+          )}
 
           {/* Tab Content 1: Struktur BPM, GPM, UPM */}
-          {activeSpmiSection === 'struktur' && (
+          {activePage === 'ppepp' && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in duration-300">
               {/* Card 1: BPM UMS (Universitas) */}
               <div className="bg-white p-6 rounded-2xl border border-sky-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
@@ -650,7 +828,7 @@ export default function LandingPage() {
           )}
 
           {/* Tab Content 2: Siklus PPEPP */}
-          {activeSpmiSection === 'ppepp' && (
+          {activePage === 'ppepp' && (
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm animate-in fade-in duration-300">
               <div className="text-center max-w-xl mx-auto mb-6">
                 <h3 className="font-extrabold text-base text-[#0b1b3d]">Siklus Berkesinambungan PPEPP FKI UMS</h3>
@@ -702,36 +880,86 @@ export default function LandingPage() {
           )}
 
           {/* Tab Content 3: 5 Indikator Sasaran Mutu */}
-          {activeSpmiSection === 'indikator' && (
-            <div id="indikator" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 animate-in fade-in duration-300">
-              {[
-                { no: '01', title: 'Kehadiran Dosen & Mahasiswa', target: '≥ 95% Sesi', desc: 'Presensi digital tervalidasi melalui sistem STAR UMS setiap sesi tatap muka.' },
-                { no: '02', title: 'Ketepatan Waktu PBM', target: '≥ 95% Sesi', desc: 'Kesesuaian jadwal mulai, durasi kuliah, dan tata tertib akademik fakultas.' },
-                { no: '03', title: 'Kesesuaian Materi RPS', target: '100% Sesuai', desc: 'Ketercapaian silabus berbasis Outcome-Based Education (OBE).' },
-                { no: '04', title: 'Kompetensi Pedagogi', target: 'EDOM ≥ 3.50', desc: 'Evaluasi berkala kepuasan mahasiswa per kelas setiap akhir semester.' },
-                { no: '05', title: 'Fasilitas Lab & Web', target: 'Layanan ≥ 90%', desc: 'Kesiapan laboratorium komputer, jaringan internet, dan learning management system.' },
-              ].map((ind, i) => (
-                <div key={i} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
-                  <div>
-                    <span className="font-mono font-black text-sm text-[#0284c7]">{ind.no}</span>
-                    <h4 className="font-extrabold text-xs text-[#0b1b3d] mt-1.5 mb-1.5">{ind.title}</h4>
-                    <p className="text-[11px] text-slate-500 leading-relaxed mb-4">{ind.desc}</p>
-                  </div>
-                  <div className="pt-2 border-t border-slate-100 font-extrabold text-[11px] text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg text-center">
-                    Sasaran: {ind.target}
-                  </div>
+          {activePage === 'standar' && (
+            <div className="space-y-12">
+              <div>
+                <div className="text-xs font-bold text-[#0284c7] tracking-[0.2em] uppercase mb-1.5">Indikator Kinerja</div>
+                <h2 className="text-xl sm:text-2xl font-black text-[#0b1b3d] tracking-tight mb-6">5 Standar Sasaran Mutu PBM</h2>
+
+                <div id="indikator" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 animate-in fade-in duration-300">
+                  {[
+                    { icon: Users, color: 'bg-sky-50 text-[#0284c7]', title: 'Kehadiran Dosen & Mahasiswa', target: '≥ 95% Sesi', desc: 'Presensi digital tervalidasi melalui sistem STAR UMS setiap sesi tatap muka.' },
+                    { icon: Clock, color: 'bg-indigo-50 text-indigo-600', title: 'Ketepatan Waktu PBM', target: '≥ 95% Sesi', desc: 'Kesesuaian jadwal mulai, durasi kuliah, dan tata tertib akademik fakultas.' },
+                    { icon: BookOpen, color: 'bg-emerald-50 text-emerald-600', title: 'Kesesuaian Materi RPS', target: '100% Sesuai', desc: 'Ketercapaian silabus berbasis Outcome-Based Education (OBE).' },
+                    { icon: Star, color: 'bg-amber-50 text-amber-600', title: 'Kompetensi Pedagogi', target: 'EDOM ≥ 3.50', desc: 'Evaluasi berkala kepuasan mahasiswa per kelas setiap akhir semester.' },
+                    { icon: Cpu, color: 'bg-violet-50 text-violet-600', title: 'Fasilitas Lab & Web', target: 'Layanan ≥ 90%', desc: 'Kesiapan laboratorium komputer, jaringan internet, dan learning management system.' },
+                  ].map((ind, i) => {
+                    const IndIcon = ind.icon;
+                    return (
+                      <div key={i} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between hover:shadow-md transition-shadow">
+                        <div>
+                          <div className={`w-10 h-10 rounded-xl ${ind.color} flex items-center justify-center`}>
+                            <IndIcon className="w-5 h-5" />
+                          </div>
+                          <h4 className="font-extrabold text-xs text-[#0b1b3d] mt-3 mb-1.5">{ind.title}</h4>
+                          <p className="text-[11px] text-slate-500 leading-relaxed mb-4">{ind.desc}</p>
+                        </div>
+                        <div className="pt-2 border-t border-slate-100 font-extrabold text-[11px] text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg text-center">
+                          Sasaran: {ind.target}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              ))}
+              </div>
+
+              {/* Alur Pemantauan Standar */}
+              <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm">
+                <div className="text-xs font-bold text-[#0284c7] tracking-[0.2em] uppercase mb-1.5">Mekanisme Pemantauan</div>
+                <h3 className="text-lg sm:text-xl font-black text-[#0b1b3d] tracking-tight mb-6">Bagaimana Standar Ini Dipantau?</h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    { icon: Calendar, title: 'Pemantauan PBM', desc: 'Pelaksanaan 16 sesi tatap muka dan presensi dosen-mahasiswa terekam melalui STAR UMS.' },
+                    { icon: BarChart3, title: 'Evaluasi Mahasiswa', desc: 'Kuesioner EDOM diisi mahasiswa setiap akhir semester sebagai umpan balik kinerja pengajaran.' },
+                    { icon: FileCheck2, title: 'Tindak Lanjut', desc: 'Temuan dibahas dalam Rapat Tinjauan Manajemen (RTM) dan dirumuskan menjadi Rencana Tindak Lanjut (RTL).' },
+                  ].map((step, i) => {
+                    const StepIcon = step.icon;
+                    return (
+                      <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-[#002b66] text-white flex items-center justify-center shrink-0">
+                          <StepIcon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="font-bold text-xs text-slate-900">{step.title}</div>
+                          <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">{step.desc}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigateTo('ppepp')}
+                  className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-[#0284c7] hover:text-[#0369a1] cursor-pointer"
+                >
+                  Lihat Siklus PPEPP selengkapnya
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           )}
 
         </div>
       </section>
+      )}
 
       {/* ========================================================= */}
-      {/* 5B. KOMITMEN DEKANAT & KEPEMIMPINAN FKI UMS               */}
+      {/* HALAMAN: KOMITMEN DEKANAT & KEPEMIMPINAN FKI UMS           */}
       {/* ========================================================= */}
-      <section id="tentang" className="py-20 bg-white">
+      {activePage === 'dekanat' && (
+      <section id="tentang" className="py-14 sm:py-16 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
@@ -813,6 +1041,7 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ========================================================= */}
       {/* 6. CALL TO ACTION BANNER (Bottom Card Sesuai Referensi)   */}
