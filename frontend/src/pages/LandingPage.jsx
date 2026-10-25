@@ -71,6 +71,7 @@ export default function LandingPage() {
       badgeColor: 'bg-sky-50 text-sky-700 border-sky-200',
       iconBg: 'bg-[#0284c7]',
       icon: Code2,
+      logo: null, // Siap diganti jika logo prodi diunggah
       kaprodi: 'Dedi Gunawan, S.T., M.Sc., Ph.D.',
       nidn: '0614058201',
       emailKaprodi: 'dedi.gunawan@ums.ac.id',
@@ -88,6 +89,7 @@ export default function LandingPage() {
       badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       iconBg: 'bg-emerald-500',
       icon: Smartphone,
+      logo: null, // Siap diganti jika logo prodi diunggah
       kaprodi: 'Sidiq Setyawan, S.I.Kom., M.I.Kom.',
       nidn: '0628048402',
       emailKaprodi: 'sidiq.setyawan@ums.ac.id',
@@ -105,6 +107,7 @@ export default function LandingPage() {
       badgeColor: 'bg-violet-50 text-violet-700 border-violet-200',
       iconBg: 'bg-violet-500',
       icon: Layers,
+      logo: null, // Siap diganti jika logo prodi diunggah
       kaprodi: 'Dr. Eng. Yusuf Sulistyo Nugroho, S.T., M.Eng.',
       nidn: '0614078701',
       emailKaprodi: 'yusuf.sulistyo@ums.ac.id',
@@ -122,6 +125,7 @@ export default function LandingPage() {
       badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
       iconBg: 'bg-amber-500',
       icon: Cpu,
+      logo: null, // Siap diganti jika logo prodi diunggah
       kaprodi: 'Widi Widayat, S.Kom., M.Eng.',
       nidn: '0612089201',
       emailKaprodi: 'widi.widayat@ums.ac.id',
@@ -139,6 +143,7 @@ export default function LandingPage() {
       badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
       iconBg: 'bg-rose-500',
       icon: Settings2,
+      logo: null, // Siap diganti jika logo prodi diunggah
       kaprodi: 'Dr. Fajar Suryawan, S.T., M.Eng.Sc.',
       nidn: '0612067701',
       emailKaprodi: 'fajar.suryawan@ums.ac.id',
@@ -156,6 +161,7 @@ export default function LandingPage() {
       badgeColor: 'bg-sky-50 text-sky-700 border-sky-200',
       iconBg: 'bg-sky-600',
       icon: GraduationCap,
+      logo: null, // Siap diganti jika logo prodi diunggah
       kaprodi: 'Prof. Heru Supriyono, M.Sc., Ph.D.',
       nidn: '0603097101',
       emailKaprodi: 'heru.supriyono@ums.ac.id',
@@ -386,8 +392,12 @@ export default function LandingPage() {
                   <div>
                     {/* Top Row: Colored Square Icon + Title */}
                     <div className="flex items-start gap-4 mb-4">
-                      <div className={`w-14 h-14 rounded-2xl ${prodi.iconBg} text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}>
-                        <IconComponent className="w-7 h-7" />
+                      <div className={`w-14 h-14 rounded-2xl ${prodi.logo ? 'bg-white border border-slate-200/80 p-2.5' : prodi.iconBg} text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}>
+                        {prodi.logo ? (
+                          <img src={prodi.logo} alt={prodi.name} className="w-full h-full object-contain" />
+                        ) : (
+                          <IconComponent className="w-7 h-7" />
+                        )}
                       </div>
                       <div className="min-w-0">
                         <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border mb-1 ${prodi.badgeColor}`}>
@@ -823,8 +833,12 @@ export default function LandingPage() {
             {/* Header Modal */}
             <div className={`p-6 ${selectedProdi.iconBg} text-white flex items-center justify-between`}>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs text-white flex items-center justify-center font-black">
-                  <selectedProdi.icon className="w-6 h-6" />
+                <div className={`w-12 h-12 rounded-2xl ${selectedProdi.logo ? 'bg-white p-2 border border-white/50 shadow-xs' : 'bg-white/20 backdrop-blur-xs text-white'} flex items-center justify-center font-black shrink-0`}>
+                  {selectedProdi.logo ? (
+                    <img src={selectedProdi.logo} alt={selectedProdi.name} className="w-full h-full object-contain" />
+                  ) : (
+                    <selectedProdi.icon className="w-6 h-6" />
+                  )}
                 </div>
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-wider bg-white/25 px-2 py-0.5 rounded-full">
