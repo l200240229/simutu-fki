@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth, DEMO_ACCOUNTS } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 import { 
   Menu, 
   Calendar, 
@@ -14,11 +14,13 @@ import {
   Layers,
   Award,
   Home,
-  LogOut
+  LogOut,
+  KeyRound,
+  UserCheck
 } from 'lucide-react';
 
 export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpenAddPeriod }) {
-  const { user, loginWithDemo, logout, activePeriod, periods, setActivePeriod } = useAuth();
+  const { user, setUser, logout, activePeriod, periods, setActivePeriod } = useAuth();
   const [showPeriodMenu, setShowPeriodMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
 
@@ -161,7 +163,7 @@ export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpen
             <span className="hidden sm:inline">Portal Beranda</span>
           </button>
 
-          {/* User Badge / Role Switcher Trigger */}
+          {/* User Badge: Hanya Menampilkan Profil Pribadi Dosen yang Login */}
           <div className="relative">
             <button
               onClick={() => {
@@ -183,47 +185,61 @@ export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpen
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             </button>
 
-            {/* Quick Role Switcher Dropdown */}
+            {/* Profil Pengguna Pribadi (Tanpa Beralih Peran) */}
             {showUserMenu && (
-              <div className="absolute right-0 mt-2 w-80 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 z-50 flex flex-col max-h-[75vh] overflow-hidden animate-in fade-in">
-                <div className="px-3.5 py-2.5 border-b border-slate-100 bg-slate-50 shrink-0">
-                  <div className="text-xs font-bold text-[#002b66]">Beralih Peran (Role Switcher)</div>
-                  <p className="text-[11px] text-slate-500">Pilih akun pejabat untuk simulasi hak akses</p>
+              <div className="absolute right-0 mt-2 w-72 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden animate-in fade-in">
+                <div className="p-4 bg-gradient-to-r from-[#001738] to-[#002b66] text-white">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#f5890e] to-amber-300 text-slate-950 flex items-center justify-center font-black text-sm shadow-sm shrink-0">
+                      {user?.name?.charAt(0) || 'U'}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-xs truncate">{user?.name}</div>
+                      <div className="text-[10px] text-sky-200 truncate">{user?.email}</div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="p-1.5 overflow-y-auto space-y-1">
-                  {DEMO_ACCOUNTS.map((acc, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => {
-                        loginWithDemo(acc);
-                        setShowUserMenu(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer gap-2 ${
-                        user?.email === acc.email ? 'bg-amber-50 border border-amber-300 font-semibold' : ''
-                      }`}
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-slate-800 truncate text-[11px]">{acc.name}</div>
-                        <div className="text-[10px] text-slate-400 truncate">{acc.email}</div>
-                      </div>
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${acc.badge}`}>
-                        {acc.label}
-                      </span>
-                    </button>
-                  ))}
+                <div className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between py-1 border-b border-slate-100 text-[11px]">
+                    <span className="text-slate-500">Unit / Prodi:</span>
+                    <span className="font-semibold text-slate-800 truncate max-w-[150px]">{user?.unit}</span>
+                  </div>
+                  {user?.nip_nidn && (
+                    <div className="flex items-center justify-between py-1 border-b border-slate-100 text-[11px]">
+                      <span className="text-slate-500">NIDN / NIP:</span>
+                      <span className="font-mono text-slate-700">{user?.nip_nidn}</span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between py-1 text-[11px]">
+                    <span className="text-slate-500">Status Akun:</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-600">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      Aktif Terverifikasi
+                    </span>
+                  </div>
                 </div>
 
-                <div className="p-2 border-t border-slate-100 bg-slate-50 shrink-0">
+                <div className="p-2 border-t border-slate-100 bg-slate-50 flex flex-col gap-1.5">
+                  <button
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      setUser({ ...user, must_change_password: true });
+                    }}
+                    className="w-full py-2 px-3 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-[#045cb4]" />
+                    <span>Ganti Kata Sandi</span>
+                  </button>
                   <button
                     onClick={() => {
                       setShowUserMenu(false);
                       logout();
                     }}
-                    className="w-full py-1.5 px-3 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2 px-3 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>Keluar ke Portal Beranda</span>
+                    <span>Keluar (Logout)</span>
                   </button>
                 </div>
               </div>

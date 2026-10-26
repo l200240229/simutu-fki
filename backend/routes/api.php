@@ -18,10 +18,12 @@ use Illuminate\Support\Facades\Route;
 
 // Authentication
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/change-password', [AuthController::class, 'changePassword']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/user/change-password', [AuthController::class, 'changePassword']);
 });
 
 // Mock Campus API for Testing

@@ -10,6 +10,7 @@ import FollowUpActionPage from './pages/FollowUpActionPage';
 import ReportVersionsPage from './pages/ReportVersionsPage';
 import ClassLecturesPage from './pages/ClassLecturesPage';
 import LandingPage from './pages/LandingPage';
+import ChangePasswordModal from './components/ChangePasswordModal';
 import logoUms from './assets/logo/logo-ums.png';
 import logoFki from './assets/logo/logo-fki.png';
 import logoFkiWhiteBanner from './assets/logo/logo-fki-white-banner.png';
@@ -283,7 +284,12 @@ function AppContent() {
     return <LandingPage />;
   }
 
-  return <MainLayout />;
+  return (
+    <>
+      <MainLayout />
+      <ChangePasswordModal isOpen={!!user?.must_change_password} />
+    </>
+  );
 }
 
 export default function App() {

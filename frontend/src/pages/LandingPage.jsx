@@ -32,6 +32,7 @@ import {
   Users, 
   BarChart3, 
   ShieldCheck, 
+  ShieldAlert, 
   FileCheck2, 
   LogIn, 
   X, 
@@ -52,7 +53,11 @@ import {
   Clock,
   Building2,
   UserCheck,
-  Compass
+  Compass,
+  Lock,
+  Eye,
+  EyeOff,
+  KeyRound
 } from 'lucide-react';
 
 // Daftar halaman publik (multi-halaman berbasis hash agar aman di semua hosting)
@@ -62,6 +67,7 @@ const PUBLIC_PAGES = [
   { key: 'ppepp', label: 'Siklus PPEPP', hash: '#/siklus-ppepp' },
   { key: 'standar', label: 'Standar Mutu', hash: '#/standar-mutu' },
   { key: 'dekanat', label: 'Komitmen Dekanat', hash: '#/komitmen-dekanat' },
+  { key: 'login', label: 'Login Portal', hash: '#/login', hideInNav: true },
 ];
 
 // Kompatibilitas tautan lama (#prodi, #spmi, dst.)
@@ -70,10 +76,17 @@ const LEGACY_HASHES = {
   '#spmi': 'ppepp',
   '#indikator': 'standar',
   '#tentang': 'dekanat',
+  '#/login': 'login',
+  '#login': 'login',
 };
 
 // Judul banner untuk setiap halaman selain Beranda
 const PAGE_HEADERS = {
+  login: {
+    eyebrow: 'PORTAL AUTENTIKASI RESMI',
+    title: 'Masuk ke Portal Penjaminan Mutu FKI',
+    desc: 'Silakan gunakan email resmi UMS dan kata sandi Anda untuk mengakses dashboard evaluasi perkuliahan.',
+  },
   prodi: {
     eyebrow: 'Direktori Program Studi',
     title: '6 Program Studi FKI UMS',
@@ -105,11 +118,13 @@ const getPageFromHash = () => {
 };
 
 export default function LandingPage() {
-  const { loginWithDemo } = useAuth();
+  const { login } = useAuth();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('quick'); // 'quick' | 'form'
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedProdi, setSelectedProdi] = useState(null);
   const [activePage, setActivePage] = useState(getPageFromHash); // 'beranda' | 'prodi' | 'ppepp' | 'standar' | 'dekanat'
@@ -149,7 +164,7 @@ export default function LandingPage() {
 
   // Kunci scroll halaman belakang saat modal sedang terbuka agar background tidak ikut bergerak
   useEffect(() => {
-    if (selectedProdi || isLoginModalOpen) {
+    if (selectedProdi) {
       const originalBodyOverflow = document.body.style.overflow;
       const originalHtmlOverflow = document.documentElement.style.overflow;
       
@@ -161,7 +176,7 @@ export default function LandingPage() {
         document.documentElement.style.overflow = originalHtmlOverflow;
       };
     }
-  }, [selectedProdi, isLoginModalOpen]);
+  }, [selectedProdi]);
 
   // 6 Program Studi FKI UMS (Layout 2 baris x 3 kolom seperti referensi)
   const prodiList = [
@@ -287,24 +302,26 @@ export default function LandingPage() {
     },
   ];
 
-  const handleManualLogin = (e) => {
+  const handleDedicatedLogin = async (e) => {
     e.preventDefault();
     setErrorMsg('');
-    const found = DEMO_ACCOUNTS.find(a => a.email.toLowerCase() === emailInput.trim().toLowerCase());
-    if (found) {
-      loginWithDemo(found);
-      setIsLoginModalOpen(false);
-    } else {
-      setErrorMsg('Email tidak terdaftar pada simulasi FKI UMS. Silakan gunakan tab "Pilih Akun Masuk Cepat".');
+    setIsLoggingIn(true);
+    try {
+      const res = await login(emailInput, passwordInput);
+      if (!res.success) {
+        setErrorMsg(res.message || 'Email atau kata sandi tidak sesuai.');
+      }
+    } catch (err) {
+      setErrorMsg('Terjadi kesalahan jaringan. Silakan coba beberapa saat lagi.');
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
   const handleQuickLoginProdi = (email) => {
-    const found = DEMO_ACCOUNTS.find(a => a.email.toLowerCase() === email.toLowerCase());
-    if (found) {
-      loginWithDemo(found);
-      setSelectedProdi(null);
-    }
+    setEmailInput(email || '');
+    setSelectedProdi(null);
+    navigateTo('login');
   };
 
   return (
@@ -332,7 +349,7 @@ export default function LandingPage() {
           {/* Navigation Links & Login CTA */}
           <div className="flex items-center gap-4 shrink-0">
             <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-xs font-semibold text-slate-200">
-              {PUBLIC_PAGES.map((page) => (
+              {PUBLIC_PAGES.filter(p => !p.hideInNav).map((page) => (
                 <a
                   key={page.key}
                   href={page.hash || '/'}
@@ -353,7 +370,7 @@ export default function LandingPage() {
             </nav>
 
             <button
-              onClick={() => setIsLoginModalOpen(true)}
+              onClick={() => navigateTo('login')}
               className="px-3 py-1.5 sm:px-4 sm:py-2 bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-xs rounded-xl shadow-md shadow-sky-950/30 hover:shadow-lg transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer border border-sky-400/30 shrink-0 group"
             >
               <LogIn className="w-3.5 h-3.5 text-white group-hover:scale-110 transition-transform shrink-0" />
@@ -366,7 +383,7 @@ export default function LandingPage() {
         {/* Mobile / Tablet Navigation (scroll horizontal) */}
         <nav className="lg:hidden border-t border-white/10 overflow-x-auto">
           <div className="flex items-center gap-1 px-4 py-2 text-xs font-semibold text-slate-200 w-max">
-            {PUBLIC_PAGES.map((page) => (
+            {PUBLIC_PAGES.filter(p => !p.hideInNav).map((page) => (
               <a
                 key={page.key}
                 href={page.hash || '/'}
@@ -386,9 +403,9 @@ export default function LandingPage() {
       </header>
 
       {/* ========================================================= */}
-      {/* BANNER JUDUL HALAMAN (untuk semua halaman selain Beranda) */}
+      {/* BANNER JUDUL HALAMAN (untuk prodi, ppepp, standar, dekanat)*/}
       {/* ========================================================= */}
-      {activePage !== 'beranda' && PAGE_HEADERS[activePage] && (
+      {activePage !== 'beranda' && activePage !== 'login' && PAGE_HEADERS[activePage] && (
         <section className="relative overflow-hidden bg-slate-900 text-white pt-10 sm:pt-14 pb-12 sm:pb-16 border-b border-white/10 shadow-md">
           {/* Background Image: Dinding Lobi Resmi FKI UMS di belakang warna biru (Diterangkan & Tajam) */}
           <img
@@ -466,7 +483,7 @@ export default function LandingPage() {
             {/* Buttons */}
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
-                onClick={() => setIsLoginModalOpen(true)}
+                onClick={() => navigateTo('login')}
                 className="px-5 py-2.5 sm:px-6 sm:py-3.5 bg-[#0284c7] hover:bg-[#0369a1] text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-lg shadow-sky-950/40 hover:shadow-xl transition-all flex items-center gap-2 cursor-pointer border border-sky-400/30 group"
               >
                 <span>Login Portal FKI</span>
@@ -1860,9 +1877,151 @@ export default function LandingPage() {
         </div>
       </section>
       )}
-{/* ========================================================= */}
+
+      {/* ========================================================= */}
+      {/* HALAMAN: LOGIN PORTAL FKI (HALAMAN RESMI KHUSUS)          */}
+      {/* ========================================================= */}
+      {activePage === 'login' && (
+        <section className="relative min-h-[calc(100vh-140px)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#001433] via-[#001f4d] to-[#002b66] overflow-hidden">
+          {/* Ambient Glows */}
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#045cb4]/25 rounded-full blur-3xl pointer-events-none"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          {/* Background Wall Photography (Very Soft Ambient) */}
+          <img
+            src={bannerFkiWall}
+            alt="Lobi FKI UMS"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-15 filter blur-[1px] pointer-events-none"
+          />
+
+          <div className="max-w-md w-full relative z-10 animate-in fade-in zoom-in-95 duration-300">
+            {/* Card Login */}
+            <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/30 overflow-hidden">
+              {/* Header Card */}
+              <div className="bg-gradient-to-r from-[#001738] via-[#00224f] to-[#013575] text-white p-6 text-center border-b-2 border-[#0284c7] relative">
+                <div className="flex items-center justify-center gap-2 mb-3">
+                  <img src={logoUms} alt="UMS" className="h-8 w-auto object-contain brightness-110 drop-shadow-xs" />
+                  <span className="text-white/40 font-light">|</span>
+                  <img src={logoFki} alt="FKI" className="h-8 w-auto object-contain brightness-110 drop-shadow-xs" />
+                </div>
+                <h2 className="text-lg font-black tracking-tight text-white">
+                  Login Portal Penjaminan Mutu
+                </h2>
+                <p className="text-[11px] text-sky-200 mt-1">
+                  Fakultas Komunikasi dan Informatika UMS
+                </p>
+              </div>
+
+              {/* Form Body */}
+              <div className="p-6 sm:p-7">
+                {/* Notice Info Box */}
+                <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200/80 mb-5 text-[11.5px] text-sky-900 leading-relaxed flex items-start gap-2.5">
+                  <Info className="w-4 h-4 text-[#0284c7] shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-[#002b66]">Informasi Akun Dosen:</span> Gunakan email resmi UMS (<code className="font-semibold text-[#0284c7]">@ums.ac.id</code>) dan kata sandi awal <code className="bg-white px-1.5 py-0.5 rounded font-mono font-bold text-slate-800 border border-sky-200">1234578</code>.
+                  </div>
+                </div>
+
+                {errorMsg && (
+                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs mb-4 flex items-start gap-2 animate-in fade-in">
+                    <ShieldAlert className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleDedicatedLogin} className="space-y-4 text-xs">
+                  <div>
+                    <label className="block text-slate-700 font-bold mb-1.5">
+                      Email Resmi UMS (@ums.ac.id)
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <Mail className="w-4 h-4" />
+                      </div>
+                      <input
+                        type="email"
+                        required
+                        value={emailInput}
+                        onChange={(e) => setEmailInput(e.target.value)}
+                        placeholder="contoh: maryam@ums.ac.id"
+                        autoComplete="username"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-[#0284c7] focus:border-transparent outline-none transition-all font-medium text-slate-800 bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-700 font-bold mb-1.5">
+                      Kata Sandi
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <Lock className="w-4 h-4" />
+                      </div>
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        value={passwordInput}
+                        onChange={(e) => setPasswordInput(e.target.value)}
+                        placeholder="Masukkan kata sandi"
+                        autoComplete="current-password"
+                        className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-[#0284c7] focus:border-transparent outline-none transition-all font-medium text-slate-800 bg-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                        title={showPassword ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="pt-2">
+                    <button
+                      type="submit"
+                      disabled={isLoggingIn}
+                      className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#002b66] to-[#0284c7] hover:from-[#001f4d] hover:to-[#0369a1] text-white font-extrabold text-xs shadow-lg shadow-sky-950/20 hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    >
+                      {isLoggingIn ? (
+                        <span>Memverifikasi Akun...</span>
+                      ) : (
+                        <>
+                          <LogIn className="w-4 h-4" />
+                          <span>Masuk ke Dashboard Sistem</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+
+                {/* Back to Portal Link */}
+                <div className="mt-6 pt-4 border-t border-slate-100 text-center">
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('beranda')}
+                    className="text-xs text-slate-500 hover:text-[#0284c7] font-semibold transition-colors cursor-pointer"
+                  >
+                    &larr; Kembali ke Halaman Beranda Utama
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Official Support Info */}
+            <div className="mt-4 text-center text-[11px] text-sky-200/80">
+              Kendala autentikasi? Hubungi Tim IT GPM FKI Kampus 2 UMS
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ========================================================= */}
       {/* 6. CALL TO ACTION BANNER (Bottom Card Sesuai Referensi)   */}
       {/* ========================================================= */}
+      {activePage !== 'login' && (
       <section className="py-16 sm:py-24 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           
@@ -1912,7 +2071,7 @@ export default function LandingPage() {
                 {/* Website / Login Pill Button */}
                 <div className="pt-2">
                   <button
-                    onClick={() => setIsLoginModalOpen(true)}
+                    onClick={() => navigateTo('login')}
                     className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-[#0284c7] text-[#0284c7] hover:text-white font-bold text-xs sm:text-sm border border-sky-300 shadow-xs hover:shadow-md transition-all cursor-pointer group"
                   >
                     <Globe className="w-4 h-4 text-[#0284c7] group-hover:text-white transition-colors" />
@@ -1927,6 +2086,7 @@ export default function LandingPage() {
 
         </div>
       </section>
+      )}
 
       {/* ========================================================= */}
       {/* 7. DARK FOOTER BAR (Sesuai Layout Baris Bawah Referensi)   */}
@@ -2209,144 +2369,8 @@ export default function LandingPage() {
                 className="flex-1 py-2.5 px-4 rounded-xl bg-[#002b66] hover:bg-[#045cb4] text-white font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm hover:shadow"
               >
                 <LogIn className="w-4 h-4" />
-                <span>Masuk Portal Monev Sebagai Kaprodi Ini</span>
+                <span>Buka Form Login Kaprodi Ini</span>
               </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================= */}
-      {/* 9. MODAL LOGIN (Demo Peran & Manual Email UMS)             */}
-      {/* ========================================================= */}
-      {isLoginModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overscroll-contain">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 max-h-[90vh] flex flex-col overscroll-contain">
-            {/* Header Modal */}
-            <div className="bg-[#0b1b3d] text-white p-5 flex items-center justify-between border-b-2 border-[#0284c7] shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#0284c7] flex items-center justify-center">
-                  <LogIn className="w-4 h-4 text-white" />
-                </div>
-                <div>
-                  <div className="font-extrabold text-sm">Masuk ke Portal SPMI FKI UMS</div>
-                  <div className="text-[10px] text-sky-300">Simulasi & Akses Pejabat Kampus</div>
-                </div>
-              </div>
-              <button 
-                onClick={() => setIsLoginModalOpen(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 cursor-pointer transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-6 overflow-y-auto overscroll-contain space-y-4 text-xs">
-              {/* Tab Selector */}
-              <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-center font-bold text-xs">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('quick')}
-                  className={`py-2 rounded-lg transition-all cursor-pointer ${
-                    activeTab === 'quick' ? 'bg-[#0284c7] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Pilih Akun Masuk Cepat
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('form')}
-                  className={`py-2 rounded-lg transition-all cursor-pointer ${
-                    activeTab === 'form' ? 'bg-[#0284c7] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Login Email & Sandi
-                </button>
-              </div>
-
-              {activeTab === 'quick' ? (
-                <div className="space-y-3">
-                  <p className="text-slate-500 text-[11.5px] leading-relaxed">
-                    Silakan klik salah satu akun pejabat di bawah ini untuk langsung menguji sistem sesuai hak akses peran:
-                  </p>
-
-                  <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                    {DEMO_ACCOUNTS.map((acc, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => {
-                          loginWithDemo(acc);
-                          setIsLoginModalOpen(false);
-                        }}
-                        className="w-full text-left p-3 rounded-2xl border border-slate-200 hover:border-[#0284c7] hover:bg-sky-50/40 transition-all flex items-center justify-between gap-3 cursor-pointer group"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#0b1b3d] to-[#0284c7] text-white flex items-center justify-center font-bold text-xs shrink-0 group-hover:scale-105 transition-transform">
-                            {acc.name.charAt(0)}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-extrabold text-slate-800 text-xs truncate group-hover:text-[#0284c7]">
-                              {acc.name}
-                            </div>
-                            <div className="text-[10.5px] text-slate-400 truncate">{acc.email}</div>
-                          </div>
-                        </div>
-
-                        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${acc.badge}`}>
-                          {acc.label}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleManualLogin} className="space-y-3.5 pt-1">
-                  {errorMsg && (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
-                      {errorMsg}
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Email Resmi UMS (@ums.ac.id)</label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                      <input
-                        type="email"
-                        required
-                        value={emailInput}
-                        onChange={(e) => setEmailInput(e.target.value)}
-                        placeholder="contoh: dedi.gunawan@ums.ac.id"
-                        className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-[#0284c7]/30 focus:outline-hidden"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Kata Sandi</label>
-                    <input
-                      type="password"
-                      required
-                      value={passwordInput}
-                      onChange={(e) => setPasswordInput(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-[#0284c7]/30 focus:outline-hidden"
-                    />
-                    <div className="text-[10px] text-slate-400 mt-1">
-                      Catatan: Semua akun demo dapat menggunakan kata sandi <code className="bg-slate-100 px-1 py-0.5 rounded font-bold">password</code>.
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold rounded-xl text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer mt-2"
-                  >
-                    <LogIn className="w-3.5 h-3.5" />
-                    <span>Masuk ke Dashboard</span>
-                  </button>
-                </form>
-              )}
             </div>
           </div>
         </div>

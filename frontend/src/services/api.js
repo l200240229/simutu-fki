@@ -28,6 +28,10 @@ export const authService = {
     const res = await api.get('/me');
     return res.data;
   },
+  changePassword: async (newPassword, email) => {
+    const res = await api.post('/change-password', { new_password: newPassword, email });
+    return res.data;
+  },
   logout: async () => {
     const res = await api.post('/logout');
     return res.data;

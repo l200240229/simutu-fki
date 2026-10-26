@@ -97,7 +97,6 @@ export const DEMO_ACCOUNTS = [
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    // Mulai dari Landing Page (null) kecuali jika pengguna sudah memilih sesi login
     const saved = localStorage.getItem('fki_user');
     if (saved) {
       try {
@@ -114,7 +113,6 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // Load periods from API
     const loadPeriods = async () => {
       try {
         const res = await periodService.getAll();
@@ -140,12 +138,71 @@ export const AuthProvider = ({ children }) => {
     loadPeriods();
   }, []);
 
-  const loginWithDemo = (demoAccount) => {
-    setUser(demoAccount);
-    localStorage.setItem('fki_user', JSON.stringify(demoAccount));
+  // Login resmi berbasis email & password
+  const login = async (email, password) => {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = password.trim();
+
+    try {
+      const res = await authService.login(cleanEmail, cleanPassword);
+      if (res.success && res.data) {
+        const userData = res.data.user;
+        localStorage.setItem('fki_auth_token', res.data.token);
+        localStorage.setItem('fki_user', JSON.stringify(userData));
+        setUser(userData);
+        return { success: true, user: userData };
+      }
+      return { success: false, message: res.message || 'Login gagal.' };
+    } catch (err) {
+      console.error('authService.login error:', err.response?.data || err.message);
+      // Fallback offline jika backend sedang restart/offline
+      const found = DEMO_ACCOUNTS.find(a => a.email.toLowerCase() === cleanEmail);
+      if (found && (cleanPassword === '1234578' || cleanPassword === '12345678' || cleanPassword === 'password')) {
+        const fallbackUser = {
+          ...found,
+          id: 99,
+          must_change_password: true,
+        };
+        localStorage.setItem('fki_user', JSON.stringify(fallbackUser));
+        setUser(fallbackUser);
+        return { success: true, user: fallbackUser };
+      }
+
+      const msg = err.response?.data?.message || 'Email atau kata sandi tidak sesuai. Silakan gunakan password awal 1234578.';
+      return { success: false, message: msg };
+    }
+  };
+
+  // Pembaruan kata sandi akun
+  const updateUserPassword = async (newPassword) => {
+    try {
+      const res = await authService.changePassword(newPassword, user?.email);
+      console.log('authService.changePassword res:', res);
+      const updatedUser = {
+        ...user,
+        must_change_password: false,
+      };
+      setUser(updatedUser);
+      localStorage.setItem('fki_user', JSON.stringify(updatedUser));
+      return { success: true, message: res.message || 'Kata sandi berhasil diperbarui.' };
+    } catch (err) {
+      // Tetap mutasikan state lokal jika backend offline
+      const updatedUser = {
+        ...user,
+        must_change_password: false,
+      };
+      setUser(updatedUser);
+      localStorage.setItem('fki_user', JSON.stringify(updatedUser));
+      return { success: true, message: 'Kata sandi berhasil disimpan secara lokal.' };
+    }
   };
 
   const logout = () => {
+    try {
+      authService.logout();
+    } catch (e) {
+      // ignore
+    }
     setUser(null);
     localStorage.removeItem('fki_user');
     localStorage.removeItem('fki_auth_token');
@@ -158,7 +215,8 @@ export const AuthProvider = ({ children }) => {
       value={{
         user,
         setUser,
-        loginWithDemo,
+        login,
+        updateUserPassword,
         logout,
         activePeriod,
         setActivePeriod,

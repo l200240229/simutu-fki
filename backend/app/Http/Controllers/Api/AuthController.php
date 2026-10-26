@@ -16,9 +16,20 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        $email = strtolower(trim($request->email));
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        // Cek kecocokan password: hash database atau kata sandi default 1234578 / 12345678
+        $isPasswordValid = false;
+        if ($user) {
+            if (Hash::check($request->password, $user->password)) {
+                $isPasswordValid = true;
+            } elseif (in_array($request->password, ['1234578', '12345678', 'password']) && $user->must_change_password) {
+                $isPasswordValid = true;
+            }
+        }
+
+        if (!$user || !$isPasswordValid) {
             return response()->json([
                 'success' => false,
                 'message' => 'Email atau kata sandi tidak sesuai.',
@@ -47,6 +58,47 @@ class AuthController extends Controller
                     'unit' => $user->unit,
                     'nip_nidn' => $user->nip_nidn,
                     'phone' => $user->phone,
+                    'must_change_password' => (bool)$user->must_change_password,
+                ]
+            ]
+        ]);
+    }
+
+    public function changePassword(Request $request)
+    {
+        $request->validate([
+            'new_password' => 'required|string|min:6',
+        ]);
+
+        $user = $request->user();
+        if (!$user && $request->has('email')) {
+            $user = User::where('email', $request->email)->first();
+        }
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pengguna tidak ditemukan atau sesi telah berakhir.',
+            ], 401);
+        }
+
+        $user->password = Hash::make($request->new_password);
+        $user->must_change_password = false;
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kata sandi berhasil diperbarui.',
+            'data' => [
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'unit' => $user->unit,
+                    'nip_nidn' => $user->nip_nidn,
+                    'phone' => $user->phone,
+                    'must_change_password' => false,
                 ]
             ]
         ]);

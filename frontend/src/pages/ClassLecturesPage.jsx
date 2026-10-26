@@ -388,7 +388,26 @@ export default function ClassLecturesPage() {
     }
   };
 
+  const isDosen = user?.role === 'dosen';
+  const isProdiLeader = user?.role === 'prodi_leader';
+
   const filteredLectures = lectures.filter((l) => {
+    // Jika dosen pengampu, hanya melihat kelas yang diampu dirinya sendiri
+    if (isDosen && user?.name) {
+      const cleanLecturer = (l.lecturer_name || '').toLowerCase();
+      const cleanUserName = (user.name || '').toLowerCase();
+      const userFirstName = cleanUserName.split(/[\s,]+/)[0];
+      const matchesLecturer = cleanLecturer.includes(cleanUserName) || 
+                              cleanUserName.includes(cleanLecturer) || 
+                              (userFirstName.length > 3 && cleanLecturer.includes(userFirstName));
+      if (!matchesLecturer) return false;
+    }
+
+    // Jika pimpinan prodi (kaprodi), prioritaskan unit prodinya
+    if (isProdiLeader && user?.unit && user.unit !== 'Fakultas FKI' && unitFilter === 'all') {
+      if (l.unit !== user.unit) return false;
+    }
+
     const matchesSearch =
       l.course_name.toLowerCase().includes(search.toLowerCase()) ||
       l.course_code.toLowerCase().includes(search.toLowerCase()) ||
