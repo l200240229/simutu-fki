@@ -157,33 +157,55 @@ def extract_simkintt_pdf(pdf_path: str) -> dict:
         ocr_results = {}
         ocr_json_path = os.path.join(tmpdir, "ocr_out.json")
         if pages_needing_ocr:
-            proc = subprocess.run(
-                [
-                    "powershell",
-                    "-NoProfile",
-                    "-ExecutionPolicy",
-                    "Bypass",
-                    "-File",
-                    ps_path,
-                    "-FolderPath",
-                    tmpdir,
-                    "-JsonOutPath",
-                    ocr_json_path,
-                ],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=150,
-            )
-            if os.path.exists(ocr_json_path):
-                try:
-                    with open(ocr_json_path, "r", encoding="utf-8") as jf:
-                        raw_json = json.load(jf)
-                    if isinstance(raw_json, dict):
-                        ocr_results = raw_json
-                except Exception:
-                    pass
+            if sys.platform.startswith("win"):
+                proc = subprocess.run(
+                    [
+                        "powershell",
+                        "-NoProfile",
+                        "-ExecutionPolicy",
+                        "Bypass",
+                        "-File",
+                        ps_path,
+                        "-FolderPath",
+                        tmpdir,
+                        "-JsonOutPath",
+                        ocr_json_path,
+                    ],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=150,
+                )
+                if os.path.exists(ocr_json_path):
+                    try:
+                        with open(ocr_json_path, "r", encoding="utf-8") as jf:
+                            raw_json = json.load(jf)
+                        if isinstance(raw_json, dict):
+                            ocr_results = raw_json
+                    except Exception:
+                        pass
+            else:
+                # Cross-platform Linux/Docker fallback using Tesseract OCR
+                for pnum in pages_needing_ocr:
+                    img_path = os.path.join(tmpdir, f"page_{pnum:03d}.png")
+                    if not os.path.exists(img_path):
+                        continue
+                    for lang_args in (["-l", "ind+eng"], ["-l", "eng"], []):
+                        try:
+                            proc = subprocess.run(
+                                ["tesseract", img_path, "stdout", *lang_args, "--psm", "6"],
+                                capture_output=True,
+                                text=True,
+                                encoding="utf-8",
+                                errors="replace",
+                                timeout=45,
+                            )
+                            if proc.returncode == 0 and proc.stdout.strip():
+                                ocr_results[f"page_{pnum:03d}"] = proc.stdout.strip()
+                                break
+                        except Exception:
+                            break
 
     sections = {}
     pages_data = []

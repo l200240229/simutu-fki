@@ -34,6 +34,8 @@ frontend/.env.*.local
 .idea/
 .vscode/
 /document/
+__pycache__/
+*.pyc
 *.suo
 *.ntvs*
 *.njsproj

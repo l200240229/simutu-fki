@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+const rawApiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+export const API_BASE_URL = rawApiBase
+  ? (rawApiBase.endsWith('/api') ? rawApiBase : `${rawApiBase}/api`)
+  : '/api';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
@@ -107,7 +112,7 @@ export const followUpService = {
     });
     return res.data;
   },
-  getEvidenceUrl: (id, type) => `/api/v1/follow-ups/${id}/evidence/${type}`,
+  getEvidenceUrl: (id, type) => `${API_BASE_URL}/v1/follow-ups/${id}/evidence/${type}`,
   delete: async (id) => {
     const res = await api.delete(`/v1/follow-ups/${id}`);
     return res.data;
@@ -244,7 +249,7 @@ export const lecturerOutputService = {
     const res = await api.post(`/v1/lecturer-outputs/${id}/validate`, data);
     return res.data;
   },
-  getCertificateUrl: (id) => `/api/v1/lecturer-outputs/${id}/certificate`,
+  getCertificateUrl: (id) => `${API_BASE_URL}/v1/lecturer-outputs/${id}/certificate`,
   delete: async (id) => {
     const res = await api.delete(`/v1/lecturer-outputs/${id}`);
     return res.data;
@@ -273,7 +278,7 @@ export const aiReportService = {
     const res = await api.post('/v1/ai-reports/export-docx', data);
     return res.data;
   },
-  getDownloadUrl: (id) => `/api/v1/ai-reports/${id}/download`,
+  getDownloadUrl: (id) => `${API_BASE_URL}/v1/ai-reports/${id}/download`,
   downloadBlob: async (id) => {
     const res = await api.get(`/v1/ai-reports/${id}/download`, {
       responseType: 'blob',
