@@ -135,7 +135,32 @@ export const AuthProvider = ({ children }) => {
         setActivePeriod(fallback);
       }
     };
+    const validateSession = async () => {
+      const savedUser = localStorage.getItem('fki_user');
+      const savedToken = localStorage.getItem('fki_auth_token');
+      if (savedUser && !savedToken) {
+        localStorage.removeItem('fki_user');
+        setUser(null);
+        return;
+      }
+      if (savedToken) {
+        try {
+          const meRes = await authService.getMe();
+          if (meRes?.success && meRes.data) {
+            localStorage.setItem('fki_user', JSON.stringify(meRes.data));
+            setUser(meRes.data);
+          }
+        } catch (err) {
+          if (err?.response?.status === 401) {
+            localStorage.removeItem('fki_user');
+            localStorage.removeItem('fki_auth_token');
+            setUser(null);
+          }
+        }
+      }
+    };
     loadPeriods();
+    validateSession();
   }, []);
 
   // Login resmi berbasis email & password

@@ -59,6 +59,12 @@ export default function UserManagementPage() {
       }
     } catch (err) {
       console.error('Error fetching users:', err);
+      if (err?.response?.status === 401 || err?.response?.status === 403) {
+        setSyncWebMsg({
+          type: 'error',
+          text: 'Sesi login lama belum memiliki token API server. Silakan Logout lalu Login kembali sebagai Admin.',
+        });
+      }
     } finally {
       setLoading(false);
     }
