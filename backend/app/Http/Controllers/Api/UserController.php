@@ -9,8 +9,24 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
+    private function ensureAdmin(Request $request)
+    {
+        $authUser = $request->user('sanctum');
+        if (!$authUser || $authUser->role !== 'admin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Menu Manajemen Pengguna hanya untuk Administrator FKI.',
+            ], 403);
+        }
+        return null;
+    }
+
     public function index(Request $request)
     {
+        if ($denied = $this->ensureAdmin($request)) {
+            return $denied;
+        }
+
         $query = User::query();
 
         if ($request->filled('role')) {
@@ -40,6 +56,10 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        if ($denied = $this->ensureAdmin($request)) {
+            return $denied;
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
@@ -64,6 +84,10 @@ class UserController extends Controller
 
     public function update(Request $request, $id)
     {
+        if ($denied = $this->ensureAdmin($request)) {
+            return $denied;
+        }
+
         $user = User::findOrFail($id);
 
         $validated = $request->validate([
@@ -92,8 +116,12 @@ class UserController extends Controller
         ]);
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
+        if ($denied = $this->ensureAdmin($request)) {
+            return $denied;
+        }
+
         $user = User::findOrFail($id);
         $user->delete();
 

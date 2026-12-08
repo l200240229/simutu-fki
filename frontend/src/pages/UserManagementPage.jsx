@@ -47,7 +47,10 @@ export default function UserManagementPage() {
     status: 'aktif',
   });
 
+  const isAdmin = currentUser?.role === 'admin';
+
   const loadUsers = async () => {
+    if (!isAdmin) return;
     setLoading(true);
     try {
       const res = await userService.getAll();
@@ -208,6 +211,17 @@ export default function UserManagementPage() {
       default: return role;
     }
   };
+
+  if (!isAdmin) {
+    return (
+      <div className="bg-white rounded-xl border border-red-200 p-8 text-center space-y-2 shadow-2xs">
+        <div className="text-sm font-bold text-red-700">Akses Dibatasi</div>
+        <p className="text-xs text-slate-600">
+          Halaman Manajemen Pengguna hanya dapat diakses oleh Administrator Sistem FKI.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

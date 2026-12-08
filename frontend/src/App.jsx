@@ -7,7 +7,9 @@ import UserManagementPage from './pages/UserManagementPage';
 import ApiIntegrationPage from './pages/ApiIntegrationPage';
 import EvaluationDataPage from './pages/EvaluationDataPage';
 import FollowUpActionPage from './pages/FollowUpActionPage';
+import LecturerOutputsPage from './pages/LecturerOutputsPage';
 import ReportVersionsPage from './pages/ReportVersionsPage';
+import AiReportGeneratorPage from './pages/AiReportGeneratorPage';
 import ClassLecturesPage from './pages/ClassLecturesPage';
 import LandingPage from './pages/LandingPage';
 import ChangePasswordModal from './components/ChangePasswordModal';
@@ -15,23 +17,23 @@ import logoUms from './assets/logo/logo-ums.png';
 import logoFki from './assets/logo/logo-fki.png';
 import logoFkiWhiteBanner from './assets/logo/logo-fki-white-banner.png';
 import { periodService } from './services/api';
-import { Building2, Globe, Heart, Shield, Award, X } from 'lucide-react';
+import { Building2, Globe, Heart, Shield, Award, X, AlertTriangle, KeyRound } from 'lucide-react';
 
-function MainLayout() {
+function MainLayout({ onOpenPasswordModal }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [selectedEvalForRtl, setSelectedEvalForRtl] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isAddPeriodOpen, setIsAddPeriodOpen] = useState(false);
 
   const { activePeriod, setActivePeriod, periods, setPeriods, user } = useAuth();
-  // Akses halaman Integrasi API khusus Admin IT & Sistem FKI saja
-  const canAccessApi = user?.role === 'admin';
+  // Akses halaman Integrasi API & Manajemen Pengguna khusus Admin IT & Sistem FKI saja
+  const canAccessAdmin = user?.role === 'admin';
 
   useEffect(() => {
-    if (activeTab === 'integrations' && !canAccessApi) {
+    if ((activeTab === 'integrations' || activeTab === 'users') && !canAccessAdmin) {
       setActiveTab('dashboard');
     }
-  }, [user, canAccessApi, activeTab]);
+  }, [user, canAccessAdmin, activeTab]);
 
   const [newPeriodForm, setNewPeriodForm] = useState({
     code: '2026/2027-GASAL',
@@ -64,9 +66,10 @@ function MainLayout() {
       case 'dashboard':
         return <DashboardPage setActiveTab={setActiveTab} />;
       case 'users':
+        if (!canAccessAdmin) return <DashboardPage setActiveTab={setActiveTab} />;
         return <UserManagementPage />;
       case 'integrations':
-        if (!canAccessApi) return <DashboardPage setActiveTab={setActiveTab} />;
+        if (!canAccessAdmin) return <DashboardPage setActiveTab={setActiveTab} />;
         return <ApiIntegrationPage setActiveTab={setActiveTab} />;
       case 'lectures':
         return <ClassLecturesPage />;
@@ -83,8 +86,12 @@ function MainLayout() {
             selectedEvalForRtl={selectedEvalForRtl} 
           />
         );
+      case 'outputs':
+        return <LecturerOutputsPage />;
       case 'reports':
         return <ReportVersionsPage />;
+      case 'ai-generator':
+        return <AiReportGeneratorPage />;
       default:
         return <DashboardPage setActiveTab={setActiveTab} />;
     }
@@ -109,10 +116,39 @@ function MainLayout() {
           setActiveTab={setActiveTab} 
           setSidebarOpen={setSidebarOpen} 
           onOpenAddPeriod={() => setIsAddPeriodOpen(true)}
+          onOpenPasswordModal={onOpenPasswordModal}
         />
 
         {/* Dynamic Page Content */}
         <main className="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-7">
+          {user?.must_change_password && (
+            <div
+              id="default-password-warning"
+              className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50/80 to-amber-50 border border-amber-300 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in"
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div className="text-xs leading-relaxed">
+                  <div className="font-extrabold text-amber-950">
+                    Peringatan Keamanan Akun: Kata Sandi Masih Menggunakan Default (<code className="bg-white px-1.5 py-0.5 rounded border border-amber-200 font-mono text-amber-900">1234578</code>)
+                  </div>
+                  <p className="text-amber-800 mt-0.5">
+                    Anda tetap dapat menggunakan dashboard sementara, namun demi keamanan akun dosen disarankan segera mengganti ke kata sandi pribadi Anda.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenPasswordModal}
+                className="px-4 py-2.5 rounded-xl bg-[#002b66] hover:bg-[#045cb4] text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-amber-300" />
+                <span>Ganti Kata Sandi Sekarang</span>
+              </button>
+            </div>
+          )}
           {renderActivePage()}
         </main>
 
@@ -279,6 +315,15 @@ function MainLayout() {
 
 function AppContent() {
   const { user } = useAuth();
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (user?.must_change_password) {
+      setIsPasswordModalOpen(true);
+    } else {
+      setIsPasswordModalOpen(false);
+    }
+  }, [user?.id, user?.must_change_password]);
 
   if (!user) {
     return <LandingPage />;
@@ -286,8 +331,11 @@ function AppContent() {
 
   return (
     <>
-      <MainLayout />
-      <ChangePasswordModal isOpen={!!user?.must_change_password} />
+      <MainLayout onOpenPasswordModal={() => setIsPasswordModalOpen(true)} />
+      <ChangePasswordModal
+        isOpen={isPasswordModalOpen}
+        onClose={() => setIsPasswordModalOpen(false)}
+      />
     </>
   );
 }

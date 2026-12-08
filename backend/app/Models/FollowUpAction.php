@@ -20,7 +20,14 @@ class FollowUpAction extends Model
         'target_completion_date',
         'status',
         'progress_notes',
+        'midterm_report_path',
+        'midterm_report_name',
+        'final_report_path',
+        'final_report_name',
         'verification_feedback',
+        'rubric_scores',
+        'rubric_total_score',
+        'audit_recommendation',
         'created_by',
         'verified_by',
         'verified_at',
@@ -29,6 +36,8 @@ class FollowUpAction extends Model
     protected $casts = [
         'target_completion_date' => 'date',
         'verified_at' => 'datetime',
+        'rubric_scores' => 'array',
+        'rubric_total_score' => 'float',
     ];
 
     public function academicPeriod()

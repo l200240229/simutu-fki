@@ -33,6 +33,7 @@ frontend/.env.*.local
 # IDE & OS
 .idea/
 .vscode/
+/document/
 *.suo
 *.ntvs*
 *.njsproj

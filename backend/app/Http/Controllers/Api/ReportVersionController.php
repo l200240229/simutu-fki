@@ -7,6 +7,7 @@ use App\Models\AcademicPeriod;
 use App\Models\ClassLecture;
 use App\Models\EvaluationRecord;
 use App\Models\FollowUpAction;
+use App\Models\LecturerOutput;
 use App\Models\ReportVersion;
 use Illuminate\Http\Request;
 
@@ -135,6 +136,22 @@ class ReportVersionController extends Controller
             ];
         }
 
+        // Validated Lecturer Outputs Summary (SINTA, Prosiding, Buku ISBN, HaKI)
+        $outputQuery = LecturerOutput::where('academic_period_id', $report->academic_period_id);
+        if ($report->unit !== 'Fakultas FKI') {
+            $outputQuery->where('unit', $report->unit);
+        }
+        $outputs = $outputQuery->get();
+        $validatedOutputs = $outputs->where('status', 'tervalidasi');
+        $outputsSummary = [
+            'total_submitted' => $outputs->count(),
+            'total_validated' => $validatedOutputs->count(),
+            'jurnal_sinta' => $validatedOutputs->where('category', 'jurnal_sinta')->count(),
+            'prosiding' => $validatedOutputs->where('category', 'prosiding')->count(),
+            'buku_isbn' => $validatedOutputs->where('category', 'buku_isbn')->count(),
+            'haki' => $validatedOutputs->where('category', 'haki')->count(),
+        ];
+
         return response()->json([
             'success' => true,
             'data' => [
@@ -142,6 +159,7 @@ class ReportVersionController extends Controller
                 'evaluations' => $evaluations,
                 'follow_ups' => $followUps,
                 'lectures' => $lectures,
+                'outputs_summary' => $outputsSummary,
                 'pbm_summary' => [
                     'total_classes' => $totalClasses,
                     'total_students' => $totalStudents,

@@ -15,7 +15,12 @@ import {
   Edit3, 
   Trash2,
   X,
-  FileText
+  FileText,
+  Upload,
+  Download,
+  ClipboardCheck,
+  Award,
+  Paperclip
 } from 'lucide-react';
 
 export default function FollowUpActionPage({ selectedEvalForRtl }) {
@@ -43,11 +48,26 @@ export default function FollowUpActionPage({ selectedEvalForRtl }) {
     progress_notes: '',
   });
 
-  // Verification Modal State (Dekanat / GPM)
+  // Verification & Rubric Modal State (Dekanat / Auditor GPM)
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [verifyingRtl, setVerifyingRtl] = useState(null);
   const [verifyFeedback, setVerifyFeedback] = useState('');
   const [verifyStatus, setVerifyStatus] = useState('terverifikasi');
+  const [auditRecommendation, setAuditRecommendation] = useState('disetujui_tanpa_syarat');
+  const [rubricScores, setRubricScores] = useState({
+    ketepatan_analisis: 85,
+    kelengkapan_bukti: 85,
+    efektivitas_tindakan: 85,
+    ketepatan_waktu: 85,
+  });
+
+  // Upload Evidence Modal State (Laporan Kemajuan & Akhir)
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [uploadingRtl, setUploadingRtl] = useState(null);
+  const [uploadType, setUploadType] = useState('midterm'); // 'midterm' | 'final'
+  const [uploadFile, setUploadFile] = useState(null);
+  const [uploadNotes, setUploadNotes] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
@@ -161,24 +181,88 @@ export default function FollowUpActionPage({ selectedEvalForRtl }) {
     }
   };
 
+  const calcRubricTotal = (scores) => {
+    const vals = Object.values(scores).map((n) => Number(n) || 0);
+    if (vals.length === 0) return 0;
+    return Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
+  };
+
+  const getRecommendationLabel = (rec) => {
+    switch (rec) {
+      case 'disetujui_tanpa_syarat':
+        return 'Disetujui Tanpa Syarat';
+      case 'disetujui_dengan_catatan':
+        return 'Disetujui Dengan Catatan';
+      case 'perlu_revisi_dokumen':
+        return 'Perlu Revisi Dokumen';
+      default:
+        return rec;
+    }
+  };
+
   const handleOpenVerify = (rtl) => {
     setVerifyingRtl(rtl);
-    setVerifyFeedback(rtl.verification_feedback || 'Rencana tindak lanjut telah ditinjau dan disetujui untuk dilaksanakan.');
+    setVerifyFeedback(rtl.verification_feedback || 'Rencana tindak lanjut telah ditinjau melalui rubrik audit GPM dan disetujui.');
     setVerifyStatus(rtl.status === 'diajukan' ? 'sedang_berjalan' : 'terverifikasi');
+    setAuditRecommendation(rtl.audit_recommendation || 'disetujui_tanpa_syarat');
+    setRubricScores(
+      rtl.rubric_scores || {
+        ketepatan_analisis: 88,
+        kelengkapan_bukti: rtl.final_report_name ? 92 : rtl.midterm_report_name ? 82 : 75,
+        efektivitas_tindakan: 88,
+        ketepatan_waktu: 85,
+      }
+    );
     setIsVerifyModalOpen(true);
   };
 
   const handleSaveVerification = async (e) => {
     e.preventDefault();
     try {
+      const totalScore = calcRubricTotal(rubricScores);
       await followUpService.verify(verifyingRtl.id, {
         status: verifyStatus,
         verification_feedback: verifyFeedback,
+        rubric_scores: rubricScores,
+        rubric_total_score: totalScore,
+        audit_recommendation: auditRecommendation,
       });
       setIsVerifyModalOpen(false);
       await loadData();
     } catch (err) {
-      alert('Gagal memproses verifikasi tindak lanjut.');
+      alert('Gagal memproses verifikasi rubrik tindak lanjut.');
+    }
+  };
+
+  const handleOpenUpload = (rtl, type) => {
+    setUploadingRtl(rtl);
+    setUploadType(type);
+    setUploadFile(null);
+    setUploadNotes(rtl.progress_notes || '');
+    setIsUploadModalOpen(true);
+  };
+
+  const handleUploadSubmit = async (e) => {
+    e.preventDefault();
+    if (!uploadFile) {
+      alert('Silakan pilih berkas laporan terlebih dahulu.');
+      return;
+    }
+    setIsUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('type', uploadType);
+      fd.append('file', uploadFile);
+      if (uploadNotes.trim()) {
+        fd.append('progress_notes', uploadNotes.trim());
+      }
+      await followUpService.uploadEvidence(uploadingRtl.id, fd);
+      setIsUploadModalOpen(false);
+      await loadData();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Gagal mengunggah dokumen laporan.');
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -292,7 +376,16 @@ export default function FollowUpActionPage({ selectedEvalForRtl }) {
                   <span className="text-xs text-slate-400">•</span>
                   <span className="text-xs text-slate-500 font-medium flex items-center gap-1 whitespace-nowrap">
                     <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    Target Selesai: <strong className="text-slate-700">{rtl.target_completion_date}</strong>
+                    Target Selesai:{' '}
+                    <strong className="text-slate-700">
+                      {rtl.target_completion_date
+                        ? new Date(rtl.target_completion_date).toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })
+                        : '-'}
+                    </strong>
                   </span>
                 </div>
 
@@ -361,23 +454,137 @@ export default function FollowUpActionPage({ selectedEvalForRtl }) {
                   </div>
                 </div>
 
-                {/* Dekanat Feedback & Verification stamp */}
-                {rtl.verification_feedback && (
-                  <div className="mt-3 p-3 bg-amber-50/70 rounded-lg border border-amber-200 text-xs">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-amber-900 flex items-center gap-1">
-                        <MessageSquare className="w-3.5 h-3.5 text-[#f5890e]" />
-                        Catatan Feedback / Arahan Dekanat FKI UMS:
-                      </span>
-                      {rtl.verified_at && (
-                        <span className="text-[10px] text-amber-700">
-                          Diverifikasi: {new Date(rtl.verified_at).toLocaleDateString('id-ID')}
-                        </span>
-                      )}
+                {/* Unggah Laporan Kemajuan & Akhir (Bukti Mutu 70% & 100%) */}
+                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-lg border border-slate-200 bg-white flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-700 flex items-center gap-1.5">
+                        <Paperclip className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                        <span>Laporan Kemajuan (Tengah Semester / 70%)</span>
+                      </div>
+                      <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                        {rtl.midterm_report_name || 'Belum ada berkas bukti diunggah'}
+                      </div>
                     </div>
-                    <p className="text-slate-800 italic">
-                      "{rtl.verification_feedback}"
-                    </p>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {rtl.midterm_report_name && (
+                        <a
+                          href={followUpService.getEvidenceUrl(rtl.id, 'midterm')}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-semibold flex items-center gap-1"
+                          title="Unduh Laporan Kemajuan"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Unduh</span>
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenUpload(rtl, 'midterm')}
+                        className="px-2.5 py-1.5 rounded-lg bg-sky-50 text-[#0284c7] border border-sky-200 hover:bg-sky-100 font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{rtl.midterm_report_name ? 'Ganti' : 'Unggah'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-lg border border-slate-200 bg-white flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-700 flex items-center gap-1.5">
+                        <FileCheck2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                        <span>Laporan Akhir Realisasi (100%)</span>
+                      </div>
+                      <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                        {rtl.final_report_name || 'Belum ada berkas akhir diunggah'}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {rtl.final_report_name && (
+                        <a
+                          href={followUpService.getEvidenceUrl(rtl.id, 'final')}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-semibold flex items-center gap-1"
+                          title="Unduh Laporan Akhir"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Unduh</span>
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenUpload(rtl, 'final')}
+                        className="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{rtl.final_report_name ? 'Ganti' : 'Unggah'}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Dekanat / Auditor GPM Rubric & Verification Stamp */}
+                {(rtl.verification_feedback || rtl.rubric_total_score != null) && (
+                  <div className="mt-3 p-3.5 bg-amber-50/70 rounded-xl border border-amber-200 text-xs space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-amber-900 flex items-center gap-1.5">
+                        <ClipboardCheck className="w-4 h-4 text-[#f5890e]" />
+                        Hasil Penilaian Rubrik Auditor GPM &amp; Feedback Dekanat:
+                      </span>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {rtl.rubric_total_score != null && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#002b66] text-white font-bold text-[11px] flex items-center gap-1">
+                            <Award className="w-3 h-3 text-amber-300" />
+                            <span>Skor Kelayakan: {Number(rtl.rubric_total_score).toFixed(1)} / 100</span>
+                          </span>
+                        )}
+                        {rtl.audit_recommendation && (
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            rtl.audit_recommendation === 'disetujui_tanpa_syarat'
+                              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                              : rtl.audit_recommendation === 'perlu_revisi_dokumen'
+                              ? 'bg-red-100 text-red-800 border-red-300'
+                              : 'bg-sky-100 text-sky-800 border-sky-300'
+                          }`}>
+                            {getRecommendationLabel(rtl.audit_recommendation)}
+                          </span>
+                        )}
+                        {rtl.verified_at && (
+                          <span className="text-[10px] text-amber-700 font-medium">
+                            {new Date(rtl.verified_at).toLocaleDateString('id-ID')}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {rtl.rubric_scores && (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                        <div className="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200/70">
+                          <div className="text-[10px] text-slate-500">Analisis Akar Masalah</div>
+                          <div className="font-black text-[#002b66]">{rtl.rubric_scores.ketepatan_analisis ?? '-'}/100</div>
+                        </div>
+                        <div className="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200/70">
+                          <div className="text-[10px] text-slate-500">Kelengkapan Bukti</div>
+                          <div className="font-black text-[#002b66]">{rtl.rubric_scores.kelengkapan_bukti ?? '-'}/100</div>
+                        </div>
+                        <div className="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200/70">
+                          <div className="text-[10px] text-slate-500">Efektivitas Tindakan</div>
+                          <div className="font-black text-[#002b66]">{rtl.rubric_scores.efektivitas_tindakan ?? '-'}/100</div>
+                        </div>
+                        <div className="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200/70">
+                          <div className="text-[10px] text-slate-500">Ketepatan Waktu</div>
+                          <div className="font-black text-[#002b66]">{rtl.rubric_scores.ketepatan_waktu ?? '-'}/100</div>
+                        </div>
+                      </div>
+                    )}
+
+                    {rtl.verification_feedback && (
+                      <p className="text-slate-800 italic">
+                        &ldquo;{rtl.verification_feedback}&rdquo;
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -547,48 +754,99 @@ export default function FollowUpActionPage({ selectedEvalForRtl }) {
         </div>
       )}
 
-      {/* Modal Verifikasi Dekanat / GPM */}
+      {/* Modal Verifikasi & Rubrik Penilaian Auditor GPM */}
       {isVerifyModalOpen && verifyingRtl && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden my-auto animate-in fade-in zoom-in-95">
             <div className="bg-[#002b66] text-white p-4 flex items-center justify-between border-b-2 border-amber-400">
               <div className="font-bold text-sm flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-amber-300" />
-                Verifikasi RTL & Feedback Dekanat FKI
+                <ClipboardCheck className="w-4 h-4 text-amber-300" />
+                Rubrik Penilaian Auditor GPM &amp; Pengesahan RTL
               </div>
-              <button onClick={() => setIsVerifyModalOpen(false)} className="text-slate-300 hover:text-white p-1">
+              <button onClick={() => setIsVerifyModalOpen(false)} className="text-slate-300 hover:text-white p-1 cursor-pointer">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleSaveVerification} className="p-5 space-y-3.5 text-xs">
-              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                <div className="font-bold text-slate-800 text-xs mb-1">{verifyingRtl.title}</div>
-                <div className="text-[11px] text-slate-500">Unit: {verifyingRtl.unit} | PIC: {verifyingRtl.pic}</div>
+              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-bold text-slate-800 text-xs mb-0.5 truncate">{verifyingRtl.title}</div>
+                  <div className="text-[11px] text-slate-500">Unit: {verifyingRtl.unit} | PIC: {verifyingRtl.pic}</div>
+                </div>
+                <div className="text-right shrink-0 bg-[#002b66] text-white px-3 py-1.5 rounded-xl">
+                  <div className="text-[9px] uppercase tracking-wider text-sky-200">Total Skor</div>
+                  <div className="font-black text-sm text-amber-300">{calcRubricTotal(rubricScores)}</div>
+                </div>
+              </div>
+
+              {/* 4 Kriteria Rubrik */}
+              <div className="p-3.5 rounded-xl bg-sky-50/60 border border-sky-200/80 space-y-2.5">
+                <div className="font-bold text-[#002b66] text-[11px] uppercase tracking-wider">
+                  Rubrik Penilaian Kelayakan Mutu (Skala 0 – 100)
+                </div>
+                {[
+                  { key: 'ketepatan_analisis', label: '1. Ketepatan Analisis Akar Masalah' },
+                  { key: 'kelengkapan_bukti', label: '2. Kelengkapan Bukti Dukung (70% / 100%)' },
+                  { key: 'efektivitas_tindakan', label: '3. Efektivitas Rencana Tindak Lanjut' },
+                  { key: 'ketepatan_waktu', label: '4. Ketepatan Target & Realisasi Waktu' },
+                ].map((item) => (
+                  <div key={item.key} className="flex items-center justify-between gap-3">
+                    <label className="text-slate-700 font-semibold flex-1">{item.label}</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      required
+                      value={rubricScores[item.key]}
+                      onChange={(e) =>
+                        setRubricScores({
+                          ...rubricScores,
+                          [item.key]: Math.max(0, Math.min(100, Number(e.target.value))),
+                        })
+                      }
+                      className="w-20 px-2.5 py-1.5 border border-slate-300 rounded-lg text-center font-bold text-[#002b66] bg-white focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-700 font-semibold mb-1">Keputusan Status</label>
+                  <select
+                    value={verifyStatus}
+                    onChange={(e) => setVerifyStatus(e.target.value)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
+                  >
+                    <option value="terverifikasi">Disetujui &amp; Terverifikasi</option>
+                    <option value="sedang_berjalan">Disetujui (Sedang Berjalan)</option>
+                    <option value="diajukan">Perlu Revisi Prodi / Dosen</option>
+                    <option value="selesai">Selesai (Sudah Dijalankan)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-slate-700 font-semibold mb-1">Rekomendasi Auditor GPM</label>
+                  <select
+                    value={auditRecommendation}
+                    onChange={(e) => setAuditRecommendation(e.target.value)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
+                  >
+                    <option value="disetujui_tanpa_syarat">Disetujui Tanpa Syarat</option>
+                    <option value="disetujui_dengan_catatan">Disetujui Dengan Catatan</option>
+                    <option value="perlu_revisi_dokumen">Perlu Revisi Dokumen</option>
+                  </select>
+                </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Keputusan Status Verifikasi</label>
-                <select
-                  value={verifyStatus}
-                  onChange={(e) => setVerifyStatus(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden bg-white"
-                >
-                  <option value="terverifikasi">Disetujui & Terverifikasi Dekanat</option>
-                  <option value="sedang_berjalan">Disetujui (Sedang Berjalan)</option>
-                  <option value="diajukan">Perlu Revisi Prodi</option>
-                  <option value="selesai">Selesai (Sudah Dijalankan)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-slate-700 font-semibold mb-1">Catatan Arahan & Feedback Dekanat</label>
+                <label className="block text-slate-700 font-semibold mb-1">Catatan Revisi / Arahan Auditor &amp; Dekanat</label>
                 <textarea
-                  rows="4"
+                  rows="3"
                   required
                   value={verifyFeedback}
                   onChange={(e) => setVerifyFeedback(e.target.value)}
-                  placeholder="Tuliskan arahan tindak lanjut, instruksi koordinasi dengan biro universitas, atau catatan persetujuan..."
+                  placeholder="Tuliskan catatan revisi, apresiasi kelengkapan bukti, atau arahan tindak lanjut..."
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
                 ></textarea>
               </div>
@@ -597,15 +855,84 @@ export default function FollowUpActionPage({ selectedEvalForRtl }) {
                 <button
                   type="button"
                   onClick={() => setIsVerifyModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition-colors"
+                  className="px-4 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-gradient-to-r from-[#002b66] to-[#045cb4] hover:opacity-90 text-white font-semibold rounded-lg shadow-xs transition-colors"
+                  className="px-4 py-2 bg-gradient-to-r from-[#002b66] to-[#045cb4] hover:opacity-90 text-white font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
                 >
-                  Simpan Pengesahan
+                  Simpan Nilai Rubrik &amp; Pengesahan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Unggah Laporan Kemajuan / Akhir RTL */}
+      {isUploadModalOpen && uploadingRtl && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95">
+            <div className="bg-[#002b66] text-white p-4 flex items-center justify-between border-b-2 border-amber-400">
+              <div className="font-bold text-sm flex items-center gap-2">
+                <Upload className="w-4 h-4 text-amber-300" />
+                <span>
+                  {uploadType === 'midterm'
+                    ? 'Unggah Laporan Kemajuan (Tengah Semester / 70%)'
+                    : 'Unggah Laporan Akhir Realisasi (100%)'}
+                </span>
+              </div>
+              <button onClick={() => setIsUploadModalOpen(false)} className="text-slate-300 hover:text-white p-1 cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleUploadSubmit} className="p-5 space-y-3.5 text-xs">
+              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div className="font-bold text-slate-800">{uploadingRtl.title}</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">Unit: {uploadingRtl.unit} • PIC: {uploadingRtl.pic}</div>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">
+                  Pilih Berkas Dokumen Bukti (PDF, DOCX, JPG/PNG, ZIP maks. 10 MB)
+                </label>
+                <input
+                  type="file"
+                  required
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip"
+                  onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+                  className="w-full px-3 py-2 border border-dashed border-sky-300 rounded-xl bg-sky-50/40 text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#002b66] file:text-white hover:file:bg-[#045cb4] cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-semibold mb-1">Catatan Realisasi Pelaksanaan</label>
+                <textarea
+                  rows="3"
+                  value={uploadNotes}
+                  onChange={(e) => setUploadNotes(e.target.value)}
+                  placeholder="Tuliskan ringkasan capaian realisasi atau kendala lapangan..."
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-[#045cb4]/30 focus:outline-hidden"
+                ></textarea>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 flex justify-end space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setIsUploadModalOpen(false)}
+                  className="px-4 py-2 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUploading}
+                  className="px-4 py-2 bg-[#045cb4] hover:bg-[#002b66] text-white font-semibold rounded-lg shadow-xs cursor-pointer disabled:opacity-50"
+                >
+                  {isUploading ? 'Mengunggah...' : 'Unggah & Simpan Bukti'}
                 </button>
               </div>
             </form>

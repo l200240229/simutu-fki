@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\AcademicPeriodController;
+use App\Http\Controllers\Api\AiReportGeneratorController;
 use App\Http\Controllers\Api\ApiIntegrationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClassLectureController;
 use App\Http\Controllers\Api\EvaluationRecordController;
 use App\Http\Controllers\Api\FollowUpActionController;
+use App\Http\Controllers\Api\LecturerOutputController;
 use App\Http\Controllers\Api\ReportVersionController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -44,11 +46,26 @@ Route::prefix('v1')->group(function () {
 
     // Follow Up Actions (Form Evaluasi & Tindak Lanjut / RTL)
     Route::post('follow-ups/{id}/verify', [FollowUpActionController::class, 'verify']);
+    Route::post('follow-ups/{id}/evidence', [FollowUpActionController::class, 'uploadEvidence']);
+    Route::get('follow-ups/{id}/evidence/{type}', [FollowUpActionController::class, 'downloadEvidence']);
     Route::apiResource('follow-ups', FollowUpActionController::class);
+
+    // Lecturer Outputs (Validasi Luaran Dosen: SINTA, Prosiding, Buku ISBN, HaKI)
+    Route::post('lecturer-outputs/{id}/validate', [LecturerOutputController::class, 'validateOutput']);
+    Route::get('lecturer-outputs/{id}/certificate', [LecturerOutputController::class, 'downloadCertificate']);
+    Route::apiResource('lecturer-outputs', LecturerOutputController::class);
 
     // Report Versions (Generate & Versi Laporan per Periode)
     Route::post('reports/{id}/status', [ReportVersionController::class, 'updateStatus']);
     Route::apiResource('reports', ReportVersionController::class);
+
+    // AI Report Generator (Ekstrak Laporan UNIV SIMKINTT + Generate Narasi AI + Export DOCX Template)
+    Route::get('ai-reports', [AiReportGeneratorController::class, 'index']);
+    Route::post('ai-reports/extract-pdf', [AiReportGeneratorController::class, 'extractUnivPdf']);
+    Route::post('ai-reports/generate-narratives', [AiReportGeneratorController::class, 'generateNarratives']);
+    Route::post('ai-reports/export-docx', [AiReportGeneratorController::class, 'exportDocx']);
+    Route::get('ai-reports/{id}/download', [AiReportGeneratorController::class, 'downloadDocx']);
+    Route::delete('ai-reports/{id}', [AiReportGeneratorController::class, 'destroy']);
 
     // API Integrations (Koneksi API sistem lain)
     Route::post('sync/lecturers', [ApiIntegrationController::class, 'syncLecturers']);

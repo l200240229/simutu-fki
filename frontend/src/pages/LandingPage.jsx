@@ -5,7 +5,6 @@ import logoFki from '../assets/logo/logo-fki.png';
 import logoFkiWhiteBanner from '../assets/logo/logo-fki-white-banner.png';
 import gedungFki from '../assets/gedung-fki.png';
 import heroStudent3d from '../assets/hero-student-3d.jpg';
-import ctaLaptopMockup from '../assets/cta-laptop-mockup.jpg';
 import dekanEndahSudarmilah from '../assets/dekan-endah-sudarmilah.webp';
 import bannerFkiWall from '../assets/banner-fki-wall.png';
 import logoProdiInformatika from '../assets/logo/prodi/logo-informatika.png';
@@ -1899,10 +1898,12 @@ export default function LandingPage() {
             <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/30 overflow-hidden">
               {/* Header Card */}
               <div className="bg-gradient-to-r from-[#001738] via-[#00224f] to-[#013575] text-white p-6 text-center border-b-2 border-[#0284c7] relative">
-                <div className="flex items-center justify-center gap-2 mb-3">
-                  <img src={logoUms} alt="UMS" className="h-8 w-auto object-contain brightness-110 drop-shadow-xs" />
-                  <span className="text-white/40 font-light">|</span>
-                  <img src={logoFki} alt="FKI" className="h-8 w-auto object-contain brightness-110 drop-shadow-xs" />
+                <div className="flex items-center justify-center mb-3.5">
+                  <img
+                    src={logoFkiWhiteBanner}
+                    alt="UMS - Fakultas Komunikasi dan Informatika"
+                    className="h-10 w-auto object-contain drop-shadow-xs"
+                  />
                 </div>
                 <h2 className="text-lg font-black tracking-tight text-white">
                   Login Portal Penjaminan Mutu
@@ -2019,64 +2020,184 @@ export default function LandingPage() {
       )}
 
       {/* ========================================================= */}
-      {/* 6. CALL TO ACTION BANNER (Bottom Card Sesuai Referensi)   */}
+      {/* 6. PORTAL ACCESS & LIVE UI DASHBOARD PREVIEW              */}
       {/* ========================================================= */}
       {activePage !== 'login' && (
-      <section className="py-16 sm:py-24 bg-white">
+      <section className="py-14 sm:py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Cyan/Blue Rounded Card with Laptop Mockup & Sparkles */}
-          <div className="bg-gradient-to-r from-sky-100/90 via-sky-50 to-blue-50/90 rounded-3xl p-8 sm:p-12 border border-sky-200/70 shadow-sm relative overflow-hidden">
-            
-            {/* Subtle doodle sparkles */}
-            <div className="absolute top-6 right-1/3 text-sky-400 font-mono text-xl pointer-events-none select-none">
-              ✦
-            </div>
-            <div className="absolute bottom-8 left-1/3 text-sky-300 font-mono text-sm pointer-events-none select-none">
-              ✦
-            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
-              
-              {/* Left Column: Sleek Laptop Mockup with succulent plant */}
-              <div className="lg:col-span-6 relative flex justify-center">
-                <div className="relative rounded-2xl overflow-hidden shadow-xl border-2 border-white/80 bg-white max-w-md w-full">
-                  <img 
-                    src={ctaLaptopMockup} 
-                    alt="Sistem Monev SPMI FKI UMS Laptop Mockup" 
-                    className="w-full h-auto object-cover transform hover:scale-102 transition-transform duration-500"
-                  />
+          <div className="bg-gradient-to-br from-slate-50 via-sky-50/75 to-blue-100/45 rounded-3xl p-6 sm:p-10 lg:p-12 border border-sky-200/80 shadow-sm relative overflow-hidden">
+            {/* Ambient subtle background decoration */}
+            <div className="absolute -top-20 -right-20 w-72 h-72 bg-sky-300/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-[#002b66]/5 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10">
+
+              {/* Left Column: Authentic Mini UI Preview of Dashboard Monev FKI */}
+              <div className="lg:col-span-6">
+                <div className="rounded-2xl overflow-hidden shadow-2xl border border-slate-200/90 bg-white transform hover:-translate-y-0.5 transition-transform duration-300">
+                  {/* Browser / Window Top Bar */}
+                  <div className="bg-[#0b1b3d] px-3.5 py-2.5 flex items-center justify-between border-b border-white/10">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-400/90" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/90" />
+                    </div>
+                    <div className="bg-white/10 px-3 py-0.5 rounded-md text-[10px] text-sky-100 font-medium tracking-tight flex items-center gap-1.5">
+                      <Lock className="w-2.5 h-2.5 text-emerald-300" />
+                      <span>monev.fki.ums.ac.id/dashboard</span>
+                    </div>
+                    <div className="text-[9px] font-bold text-amber-300 uppercase tracking-wider hidden sm:block">
+                      Gasal 2026/2027
+                    </div>
+                  </div>
+
+                  {/* Mini Shell: Left Navy Sidebar + Main Dashboard Content */}
+                  <div className="grid grid-cols-12 bg-[#f8fafc]">
+                    {/* Mini Sidebar */}
+                    <div className="col-span-3 bg-[#081530] text-slate-300 p-2.5 space-y-1.5 hidden sm:block border-r border-slate-800/40">
+                      <div className="flex items-center gap-1.5 pb-2 mb-1.5 border-b border-white/10">
+                        <img src={logoUms} alt="UMS" className="w-4 h-4 object-contain brightness-125" />
+                        <span className="text-[9px] font-extrabold text-white tracking-tight truncate">FKI UMS</span>
+                      </div>
+                      <div className="px-2 py-1 rounded-md bg-white text-[#0b1b3d] font-bold text-[9px] shadow-2xs truncate">
+                        Dashboard Monev
+                      </div>
+                      <div className="px-2 py-1 rounded-md text-[9px] text-slate-400 truncate">
+                        Perkuliahan STAR
+                      </div>
+                      <div className="px-2 py-1 rounded-md text-[9px] text-slate-400 truncate">
+                        Pengolahan Mutu
+                      </div>
+                      <div className="px-2 py-1 rounded-md text-[9px] text-slate-400 truncate">
+                        Evaluasi & RTL
+                      </div>
+                      <div className="px-2 py-1 rounded-md text-[9px] text-slate-400 truncate">
+                        Laporan AMI
+                      </div>
+                    </div>
+
+                    {/* Mini Dashboard Body */}
+                    <div className="col-span-12 sm:col-span-9 p-3.5 space-y-3">
+                      {/* Header bar */}
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                        <div>
+                          <div className="text-[11px] font-black text-[#0b1b3d] leading-tight">
+                            Dashboard Capaian Mutu FKI
+                          </div>
+                          <div className="text-[9px] text-slate-500">
+                            Pemantauan Standar, EDOM &amp; 6 Program Studi
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-bold shrink-0">
+                          Siklus PPEPP Aktif
+                        </span>
+                      </div>
+
+                      {/* 4 KPI Mini Cards */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div className="bg-white rounded-xl p-2 border border-slate-200/80 shadow-2xs">
+                          <div className="text-[8.5px] text-slate-500 font-semibold">Standar Mutu</div>
+                          <div className="text-xs font-black text-[#0b1b3d] mt-0.5">90.9%</div>
+                          <div className="text-[8px] text-emerald-600 font-bold">10/11 Standar</div>
+                        </div>
+                        <div className="bg-white rounded-xl p-2 border border-slate-200/80 shadow-2xs">
+                          <div className="text-[8.5px] text-slate-500 font-semibold">Rerata EDOM</div>
+                          <div className="text-xs font-black text-[#0b1b3d] mt-0.5">3.80</div>
+                          <div className="text-[8px] text-amber-600 font-bold">Skala 4.00</div>
+                        </div>
+                        <div className="bg-white rounded-xl p-2 border border-slate-200/80 shadow-2xs">
+                          <div className="text-[8.5px] text-slate-500 font-semibold">Agenda RTL</div>
+                          <div className="text-xs font-black text-[#0b1b3d] mt-0.5">6</div>
+                          <div className="text-[8px] text-sky-600 font-bold">2 Terverifikasi</div>
+                        </div>
+                        <div className="bg-white rounded-xl p-2 border border-slate-200/80 shadow-2xs">
+                          <div className="text-[8.5px] text-slate-500 font-semibold">Sesi RPS</div>
+                          <div className="text-xs font-black text-[#0b1b3d] mt-0.5">99.1%</div>
+                          <div className="text-[8px] text-emerald-600 font-bold">16 Sesi STAR</div>
+                        </div>
+                      </div>
+
+                      {/* Mini Matriks Ketercapaian Prodi */}
+                      <div className="bg-white rounded-xl p-2.5 border border-slate-200/80 shadow-2xs space-y-2">
+                        <div className="flex items-center justify-between text-[9px] font-bold text-[#0b1b3d]">
+                          <span>Matriks Ketercapaian 6 Prodi</span>
+                          <span className="text-[#0284c7]">Real-Time</span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {[
+                            { name: 'S1 Teknik Informatika', pct: '100%', w: 'w-full', edom: '3.78' },
+                            { name: 'S1 Ilmu Komunikasi', pct: '100%', w: 'w-full', edom: '3.83' },
+                            { name: 'S1 Sistem Informasi', pct: '100%', w: 'w-full', edom: '3.82' },
+                            { name: 'S2 & S3 Informatika', pct: '100%', w: 'w-full', edom: '3.81' },
+                          ].map((row) => (
+                            <div key={row.name} className="grid grid-cols-12 items-center gap-2 text-[8.5px]">
+                              <span className="col-span-5 font-semibold text-slate-700 truncate">{row.name}</span>
+                              <div className="col-span-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div className={`h-full bg-[#0284c7] rounded-full ${row.w}`} />
+                              </div>
+                              <span className="col-span-1 font-bold text-slate-600 text-right">{row.pct}</span>
+                              <span className="col-span-2 text-right font-bold text-amber-600">★ {row.edom}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Right Column: CTA Content */}
+              {/* Right Column: Official Access & Login Info */}
               <div className="lg:col-span-6 space-y-4">
-                {/* Micro Sparkles icon */}
-                <div className="inline-flex items-center gap-1.5 text-sky-600 font-bold text-xs">
-                  <Sparkles className="w-4 h-4 text-sky-500" />
-                  <span className="uppercase tracking-wider">PORTAL MUTU TERINTEGRASI</span>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-sky-200/90 text-[#0284c7] font-bold text-[11px] shadow-2xs">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0284c7]" />
+                  <span className="uppercase tracking-wider">PORTAL MONEV TERINTEGRASI FKI UMS</span>
                 </div>
 
-                {/* Bold Headline */}
-                <h2 className="text-2xl sm:text-4xl font-black text-[#0b1b3d] tracking-tight leading-tight">
-                  Mari Wujudkan Pembelajaran Unggul{' '}
-                  <span className="text-[#0284c7]">Bersama!</span>
+                <h2 className="text-2xl sm:text-3xl font-black text-[#0b1b3d] tracking-tight leading-tight">
+                  Akses Portal Evaluasi &amp;{' '}
+                  <span className="text-[#0284c7]">Tindak Lanjut Mutu</span>
                 </h2>
 
-                {/* Subtext */}
                 <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                  Khusus Dekanat, Pimpinan Program Studi, Gugus Penjaminan Mutu (GPM), dan Dosen Pengampu FKI UMS. Akses evaluasi PBM dan rencana tindak lanjut secara real-time.
+                  Dikhususkan bagi Dekanat, Ketua Program Studi, Gugus Penjaminan Mutu (GPM), dan Dosen Pengampu FKI UMS untuk memantau capaian 16 sesi RPS, skor EDOM mahasiswa, dan agenda RTL secara real-time.
                 </p>
 
-                {/* Website / Login Pill Button */}
-                <div className="pt-2">
+                {/* Operational Guide Pills */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <div className="flex items-start gap-2.5 bg-white/90 border border-slate-200/80 rounded-xl p-3">
+                    <Mail className="w-4 h-4 text-[#0284c7] shrink-0 mt-0.5" />
+                    <div className="text-[11px] leading-snug">
+                      <div className="font-bold text-[#0b1b3d]">Email Resmi UMS</div>
+                      <div className="text-slate-500">Login memakai akun <code className="font-semibold text-[#0284c7]">@ums.ac.id</code></div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2.5 bg-white/90 border border-slate-200/80 rounded-xl p-3">
+                    <KeyRound className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="text-[11px] leading-snug">
+                      <div className="font-bold text-[#0b1b3d]">Keamanan Akun Dosen</div>
+                      <div className="text-slate-500">Sandi awal <code className="font-mono font-bold text-slate-700">1234578</code> &amp; wajib ganti</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="pt-2 flex flex-wrap items-center gap-3">
                   <button
+                    type="button"
                     onClick={() => navigateTo('login')}
-                    className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white hover:bg-[#0284c7] text-[#0284c7] hover:text-white font-bold text-xs sm:text-sm border border-sky-300 shadow-xs hover:shadow-md transition-all cursor-pointer group"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#002b66] hover:bg-[#045cb4] text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all cursor-pointer group"
                   >
-                    <Globe className="w-4 h-4 text-[#0284c7] group-hover:text-white transition-colors" />
-                    <span>Masuk ke Dashboard Sistem</span>
+                    <LogIn className="w-4 h-4" />
+                    <span>Masuk ke Portal Dosen &amp; GPM</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('ppepp')}
+                    className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-200 transition-colors cursor-pointer"
+                  >
+                    <span>Pelajari Siklus PPEPP</span>
                   </button>
                 </div>
               </div>

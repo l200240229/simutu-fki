@@ -30,8 +30,8 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
   const [showRoleDropdown, setShowRoleDropdown] = useState(false);
   const [showPeriodDropdown, setShowPeriodDropdown] = useState(false);
 
-  // Akses menu Integrasi Data API khusus untuk Admin IT & Sistem FKI saja
-  const canAccessApi = user?.role === 'admin';
+  // Akses menu Integrasi Data API & Manajemen Pengguna khusus untuk Admin IT & Sistem FKI saja
+  const canAccessAdmin = user?.role === 'admin';
 
   const allNavItems = [
     {
@@ -62,11 +62,25 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
       badgeColor: 'bg-amber-400/20 text-amber-300 border-amber-400/30',
     },
     {
+      id: 'outputs',
+      label: 'Validasi Luaran Dosen',
+      icon: Award,
+      badge: 'SINTA / HaKI',
+      badgeColor: 'bg-emerald-400/20 text-emerald-300 border-emerald-400/30',
+    },
+    {
       id: 'reports',
       label: 'Laporan Monev Mutu',
       icon: FileText,
       badge: 'GPM FKI',
       badgeColor: 'bg-blue-400/20 text-blue-200 border-blue-400/30',
+    },
+    {
+      id: 'ai-generator',
+      label: 'Penyusunan Laporan',
+      icon: FileText,
+      badge: 'Otomatis',
+      badgeColor: 'bg-amber-400 text-slate-950 font-bold',
     },
     {
       id: 'integrations',
@@ -82,10 +96,11 @@ export default function Sidebar({ activeTab, setActiveTab, sidebarOpen, setSideb
       icon: Users,
       badge: '6 Prodi',
       badgeColor: 'bg-blue-400/20 text-blue-200 border-blue-400/30',
+      systemOnly: true, // Khusus Admin FKI saja
     },
   ];
 
-  const navItems = allNavItems.filter(item => !item.systemOnly || canAccessApi);
+  const navItems = allNavItems.filter(item => !item.systemOnly || canAccessAdmin);
 
   return (
     <>

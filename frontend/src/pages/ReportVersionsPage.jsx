@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { reportService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { exportReportToPdf, exportReportToExcel } from '../utils/exportUtils';
+import { exportReportToPdf, exportReportToExcel, exportBeritaAcaraAmiToPdf } from '../utils/exportUtils';
 import logoUms from '../assets/logo/logo-ums.png';
 import logoFki from '../assets/logo/logo-fki.png';
 import { 
@@ -141,6 +141,23 @@ export default function ReportVersionsPage() {
     }
   };
 
+  const handleExportBeritaAcara = async (report) => {
+    try {
+      const res = await reportService.getDetail(report.id);
+      if (res.success) {
+        exportBeritaAcaraAmiToPdf(
+          res.data.report,
+          res.data.evaluations || [],
+          res.data.follow_ups || [],
+          res.data.pbm_summary || null,
+          res.data.outputs_summary || null
+        );
+      }
+    } catch (err) {
+      alert('Gagal mengunduh Berita Acara AMI.');
+    }
+  };
+
   const handleApproveByDekan = async (reportId) => {
     if (window.confirm('Sahkan laporan monev mutu pembelajaran periode ini atas nama Dekan FKI UMS?')) {
       try {
@@ -276,7 +293,16 @@ export default function ReportVersionsPage() {
                   <span>Preview Dokumen Lengkap</span>
                 </button>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => handleExportBeritaAcara(item)}
+                    className="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold rounded-lg text-xs transition-colors flex items-center gap-1 cursor-pointer"
+                    title="Unduh Berita Acara Resmi AMI & Lembar Pengesahan"
+                  >
+                    <FileCheck2 className="w-3.5 h-3.5 text-[#f5890e]" />
+                    <span>Berita Acara AMI</span>
+                  </button>
+
                   <button
                     onClick={() => handleExportExcel(item)}
                     className="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold rounded-lg text-xs transition-colors flex items-center gap-1 cursor-pointer"
@@ -945,7 +971,14 @@ export default function ReportVersionsPage() {
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => handleExportBeritaAcara(previewData.report)}
+                  className="px-3.5 py-2 border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold rounded-lg text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                >
+                  <FileCheck2 className="w-4 h-4 text-[#f5890e]" />
+                  <span>Unduh Berita Acara AMI</span>
+                </button>
                 <button
                   onClick={() => handleExportExcel(previewData.report)}
                   className="px-3.5 py-2 border border-slate-200 bg-white text-slate-700 font-semibold rounded-lg text-xs hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer"

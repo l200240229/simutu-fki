@@ -19,7 +19,7 @@ import {
   UserCheck
 } from 'lucide-react';
 
-export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpenAddPeriod }) {
+export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpenAddPeriod, onOpenPasswordModal }) {
   const { user, setUser, logout, activePeriod, periods, setActivePeriod } = useAuth();
   const [showPeriodMenu, setShowPeriodMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -44,12 +44,22 @@ export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpen
       case 'follow-ups':
         return {
           title: 'Formulir Evaluasi & Rencana Tindak Lanjut (RTL)',
-          subtitle: 'Tindak Lanjut Temuan Mutu, Penetapan PIC & Verifikasi Dekanat',
+          subtitle: 'Bukti Kemajuan 70%/100%, Rubrik Penilaian Auditor GPM & Pengesahan',
+        };
+      case 'outputs':
+        return {
+          title: 'Validasi Luaran Dosen & Portofolio Akreditasi',
+          subtitle: 'Pelacakan Jurnal SINTA, Prosiding, Buku ber-ISBN & Sertifikat HaKI',
         };
       case 'reports':
         return {
           title: 'Laporan Monev Mutu Pembelajaran FKI',
           subtitle: 'Dokumen Resmi Hasil Evaluasi Pembelajaran, Pengesahan Dekan & Cetak PDF/Excel',
+        };
+      case 'ai-generator':
+        return {
+          title: 'Penyusunan Laporan Mutu Otomatis',
+          subtitle: 'Impor Berkas Laporan Universitas (SIMKINTT), Susun Draf Analisis & Ekspor Word (.docx) Resmi FKI UMS',
         };
       case 'integrations':
         return {
@@ -224,7 +234,11 @@ export default function TopBar({ activeTab, setActiveTab, setSidebarOpen, onOpen
                   <button
                     onClick={() => {
                       setShowUserMenu(false);
-                      setUser({ ...user, must_change_password: true });
+                      if (onOpenPasswordModal) {
+                        onOpenPasswordModal();
+                      } else {
+                        setUser({ ...user, must_change_password: true });
+                      }
                     }}
                     className="w-full py-2 px-3 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >

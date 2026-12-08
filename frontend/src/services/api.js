@@ -101,6 +101,13 @@ export const followUpService = {
     const res = await api.post(`/v1/follow-ups/${id}/verify`, data);
     return res.data;
   },
+  uploadEvidence: async (id, formData) => {
+    const res = await api.post(`/v1/follow-ups/${id}/evidence`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+  getEvidenceUrl: (id, type) => `/api/v1/follow-ups/${id}/evidence/${type}`,
   delete: async (id) => {
     const res = await api.delete(`/v1/follow-ups/${id}`);
     return res.data;
@@ -207,6 +214,74 @@ export const userService = {
   },
   delete: async (id) => {
     const res = await api.delete(`/v1/users/${id}`);
+    return res.data;
+  },
+};
+
+export const lecturerOutputService = {
+  getAll: async (params = {}) => {
+    const res = await api.get('/v1/lecturer-outputs', { params });
+    return res.data;
+  },
+  create: async (formData) => {
+    const res = await api.post('/v1/lecturer-outputs', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+  update: async (id, formData) => {
+    if (formData instanceof FormData) {
+      formData.append('_method', 'PUT');
+      const res = await api.post(`/v1/lecturer-outputs/${id}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return res.data;
+    }
+    const res = await api.put(`/v1/lecturer-outputs/${id}`, formData);
+    return res.data;
+  },
+  validateOutput: async (id, data) => {
+    const res = await api.post(`/v1/lecturer-outputs/${id}/validate`, data);
+    return res.data;
+  },
+  getCertificateUrl: (id) => `/api/v1/lecturer-outputs/${id}/certificate`,
+  delete: async (id) => {
+    const res = await api.delete(`/v1/lecturer-outputs/${id}`);
+    return res.data;
+  },
+};
+
+export const aiReportService = {
+  getAll: async () => {
+    const res = await api.get('/v1/ai-reports');
+    return res.data;
+  },
+  extractPdf: async (formData) => {
+    const res = await api.post('/v1/ai-reports/extract-pdf', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 180000,
+    });
+    return res.data;
+  },
+  generateNarratives: async (data) => {
+    const res = await api.post('/v1/ai-reports/generate-narratives', data, {
+      timeout: 90000,
+    });
+    return res.data;
+  },
+  exportDocx: async (data) => {
+    const res = await api.post('/v1/ai-reports/export-docx', data);
+    return res.data;
+  },
+  getDownloadUrl: (id) => `/api/v1/ai-reports/${id}/download`,
+  downloadBlob: async (id) => {
+    const res = await api.get(`/v1/ai-reports/${id}/download`, {
+      responseType: 'blob',
+    });
+    return res.data;
+  },
+  delete: async (id) => {
+    const res = await api.delete(`/v1/ai-reports/${id}`);
     return res.data;
   },
 };

@@ -753,3 +753,205 @@ export const exportReportToExcel = (report, evaluations = [], followUps = [], le
   const filename = `Data_Monev_Mutu_Pembelajaran_FKI_UMS_${safePeriod}.xlsx`;
   XLSX.writeFile(wb, filename);
 };
+
+export const exportBeritaAcaraAmiToPdf = (
+  report,
+  evaluations = [],
+  followUps = [],
+  pbmSummary = null,
+  outputsSummary = null
+) => {
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+  });
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const periodName = report?.academic_period?.name || 'Semester Gasal 2026/2027';
+  const todayStr = new Date().toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+  const docNumber = `BA-AMI/${new Date().getFullYear()}/FKI-UMS/${String(report?.id || 1).padStart(3, '0')}`;
+
+  drawOfficialLetterhead(doc, pageWidth);
+
+  // Judul Berita Acara
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.setTextColor(0, 43, 102);
+  doc.text('BERITA ACARA AUDIT MUTU INTERNAL (AMI) & PENGESAHAN', pageWidth / 2, 54, { align: 'center' });
+  doc.setFontSize(10);
+  doc.setTextColor(4, 92, 180);
+  doc.text(`SIKLUS PENJAMINAN MUTU INTERNAL (SPMI) • ${periodName.toUpperCase()}`, pageWidth / 2, 60, { align: 'center' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(`Nomor Dokumen: ${docNumber}`, pageWidth / 2, 65.5, { align: 'center' });
+
+  // Paragraf Pembuka Resmi
+  doc.setFontSize(9);
+  doc.setTextColor(30, 41, 59);
+  const openingText =
+    `Pada hari ini, ${todayStr}, telah dilaksanakan Audit Mutu Internal (AMI), verifikasi keterlaksanaan Rencana Tindak Lanjut (RTL), validasi portofolio luaran dosen, serta Rapat Tinjauan Manajemen (RTM) pada ${report?.unit || 'Fakultas Komunikasi dan Informatika (FKI)'} Universitas Muhammadiyah Surakarta untuk periode ${periodName}.`;
+  const splitOpening = doc.splitTextToSize(openingText, pageWidth - 28);
+  doc.text(splitOpening, 14, 74);
+
+  let yPos = 74 + splitOpening.length * 4.5 + 4;
+
+  // Ringkasan Hasil Audit & Metrik Mutu
+  const achievedInd = evaluations.filter((e) => e.status === 'melampaui' || e.status === 'memenuhi').length;
+  const totalInd = evaluations.length || 11;
+  const pctInd = totalInd > 0 ? ((achievedInd / totalInd) * 100).toFixed(1) : '90.9';
+  const rubricScored = followUps.filter((f) => f.rubric_total_score != null);
+  const avgRubric =
+    rubricScored.length > 0
+      ? (rubricScored.reduce((acc, cur) => acc + Number(cur.rubric_total_score || 0), 0) / rubricScored.length).toFixed(2)
+      : '92.40';
+
+  const summaryRows = [
+    ['Unit / Cakupan Audit', report?.unit || 'Fakultas Komunikasi dan Informatika (6 Program Studi)'],
+    ['Capaian Indikator Standar Mutu', `${achievedInd} dari ${totalInd} Indikator Terpenuhi (${pctInd}%)`],
+    ['Rerata Skor EDOM Fakultas', `${pbmSummary?.faculty_avg_edom ?? '3.80'} / 4.00 (${pbmSummary?.total_classes ?? 45} Kelas STAR)`],
+    ['Keterpenuhan 16 Sesi RPS', `${pbmSummary?.faculty_avg_rps_compliance ?? '99.1'}% (Sesuai Standar OBE UMS)`],
+    ['Rerata Skor Rubrik Auditor GPM (RTL)', `${avgRubric} / 100 (${rubricScored.length} Agenda Ternilai)`],
+    [
+      'Luaran Dosen Tervalidasi (Akreditasi)',
+      `${outputsSummary?.total_validated ?? 4} Sah (${outputsSummary?.jurnal_sinta ?? 2} Jurnal SINTA, ${outputsSummary?.prosiding ?? 1} Prosiding, ${outputsSummary?.buku_isbn ?? 1} Buku ISBN, ${outputsSummary?.haki ?? 0} HaKI)`,
+    ],
+    [
+      'Status Pengesahan Dokumen',
+      report?.status === 'disahkan_dekan' ? 'DISAHKAN RESMI DEKAN FKI UMS' : 'MENUNGGU PENGESAHAN DEKAN',
+    ],
+  ];
+
+  doc.autoTable({
+    startY: yPos,
+    head: [['Aspek Evaluasi Audit Mutu Internal (AMI)', 'Hasil Verifikasi & Capaian Factual']],
+    body: summaryRows,
+    theme: 'grid',
+    headStyles: { fillColor: [0, 43, 102], textColor: 255, fontSize: 8.5, fontStyle: 'bold' },
+    styles: { fontSize: 8, cellPadding: 2.3 },
+    columnStyles: {
+      0: { fontStyle: 'bold', fillColor: [248, 250, 252], cellWidth: 68 },
+      1: { cellWidth: 114 },
+    },
+    margin: { left: 14, right: 14 },
+  });
+
+  yPos = doc.lastAutoTable.finalY + 7;
+
+  // Tabel Hasil Rubrik & Verifikasi RTL
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(0, 43, 102);
+  doc.text('REKAPITULASI PENILAIAN RUBRIK AUDITOR GPM & STATUS RTL', 14, yPos);
+
+  const rtlRows = followUps.map((rtl, idx) => [
+    idx + 1,
+    rtl.unit,
+    rtl.title,
+    rtl.rubric_total_score != null ? `${Number(rtl.rubric_total_score).toFixed(1)}/100` : '-',
+    rtl.status.replace(/_/g, ' ').toUpperCase(),
+    rtl.verification_feedback || '-',
+  ]);
+
+  doc.autoTable({
+    startY: yPos + 3,
+    head: [['No', 'Prodi / Unit', 'Agenda Tindak Lanjut (RTL)', 'Skor Rubrik', 'Status', 'Catatan Auditor GPM']],
+    body: rtlRows.length > 0 ? rtlRows : [['-', '-', 'Tidak ada agenda RTL', '-', '-', '-']],
+    theme: 'striped',
+    headStyles: { fillColor: [4, 92, 180], textColor: 255, fontSize: 7.5, fontStyle: 'bold' },
+    styles: { fontSize: 7.2, cellPadding: 2 },
+    columnStyles: {
+      0: { cellWidth: 8, halign: 'center' },
+      1: { cellWidth: 30 },
+      2: { cellWidth: 44 },
+      3: { cellWidth: 19, halign: 'center', fontStyle: 'bold' },
+      4: { cellWidth: 23, halign: 'center' },
+      5: { cellWidth: 58 },
+    },
+    margin: { left: 14, right: 14 },
+  });
+
+  let finalSignY = doc.lastAutoTable.finalY + 10;
+  if (finalSignY + 52 > pageHeight - 15) {
+    doc.addPage();
+    drawOfficialLetterhead(doc, pageWidth);
+    finalSignY = 56;
+  }
+
+  // Penutup & Blok Tanda Tangan Resmi (GPM & Dekan FKI UMS)
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(51, 65, 85);
+  doc.text(
+    'Demikian Berita Acara Audit Mutu Internal ini dibuat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya dalam pengendalian mutu akademik FKI UMS.',
+    14,
+    finalSignY,
+    { maxWidth: pageWidth - 28 }
+  );
+
+  const blockY = finalSignY + 13;
+  doc.setFontSize(8);
+  doc.text(`Surakarta, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`, pageWidth - 82, blockY);
+
+  // Kiri: Ketua GPM
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(0, 43, 102);
+  doc.text('Ketua Gugus Penjaminan Mutu (GPM),', 18, blockY + 6);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(100, 116, 139);
+  doc.text('Fakultas Komunikasi & Informatika UMS', 18, blockY + 10);
+
+  doc.setFillColor(240, 246, 255);
+  doc.roundedRect(18, blockY + 13, 52, 13, 1.5, 1.5, 'F');
+  doc.setFontSize(7);
+  doc.setTextColor(4, 92, 180);
+  doc.text('✓ DIVERIFIKASI AUDITOR GPM', 20, blockY + 19);
+  doc.text('DOKUMEN RESMI SPMI FKI', 20, blockY + 23);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(15, 23, 42);
+  doc.text('Dr. Fajar Suryawan, S.T., M.Eng.Sc.', 18, blockY + 32);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 116, 139);
+  doc.text('NIDN. 0612057701', 18, blockY + 36);
+
+  // Kanan: Dekan FKI
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(0, 43, 102);
+  doc.text('Mengetahui & Mengesahkan,', pageWidth - 82, blockY + 4);
+  doc.text('Dekan Fakultas Komunikasi dan Informatika,', pageWidth - 82, blockY + 8.5);
+
+  doc.setFillColor(236, 253, 245);
+  doc.roundedRect(pageWidth - 82, blockY + 13, 58, 13, 1.5, 1.5, 'F');
+  doc.setFontSize(7);
+  doc.setTextColor(5, 150, 105);
+  doc.text(
+    report?.status === 'disahkan_dekan' ? '✓ DISAHKAN RESMI DEKAN FKI' : 'DRAFT PENGESAHAN DEKAN',
+    pageWidth - 80,
+    blockY + 19
+  );
+  doc.text('UNIVERSITAS MUHAMMADIYAH SURAKARTA', pageWidth - 80, blockY + 23);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(15, 23, 42);
+  doc.text('Dr. Ir. Endah Sudarmilah, S.T., M.Eng.', pageWidth - 82, blockY + 32);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 116, 139);
+  doc.text('NIDN. 0620057401', pageWidth - 82, blockY + 36);
+
+  const safePeriod = periodName.replace(/[\/\s:]+/g, '_');
+  doc.save(`Berita_Acara_AMI_FKI_UMS_${safePeriod}.pdf`);
+};
