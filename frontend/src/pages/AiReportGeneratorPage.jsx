@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { aiReportService } from '../services/api';
+import { extractSimkinttPdfInBrowser } from '../utils/clientPdfExtractor';
 import { useAuth } from '../context/AuthContext';
 import {
   FileUp,
@@ -100,13 +101,25 @@ export default function AiReportGeneratorPage() {
     setExtracting(true);
     setStatusMessage(null);
     try {
-      const fd = new FormData();
+      let res;
       if (useSample) {
+        const fd = new FormData();
         fd.append('use_sample', 'true');
+        res = await aiReportService.extractPdf(fd);
       } else {
-        fd.append('pdf_file', pdfFile);
+        const localExtracted = await extractSimkinttPdfInBrowser(pdfFile, (progressText) => {
+          setStatusMessage({ type: 'info', text: progressText });
+        });
+        try {
+          res = await aiReportService.extractPdf({
+            source_file: localExtracted.source_file,
+            ocr_pages_processed: localExtracted.ocr_pages_processed,
+            pages: localExtracted.raw_pages,
+          });
+        } catch {
+          res = { success: true, data: localExtracted };
+        }
       }
-      const res = await aiReportService.extractPdf(fd);
       if (res.success && res.data) {
         setExtractInfo({
           source_file: res.data.source_file,

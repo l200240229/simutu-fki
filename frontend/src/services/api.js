@@ -261,9 +261,10 @@ export const aiReportService = {
     const res = await api.get('/v1/ai-reports');
     return res.data;
   },
-  extractPdf: async (formData) => {
-    const res = await api.post('/v1/ai-reports/extract-pdf', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+  extractPdf: async (payload) => {
+    const isForm = payload instanceof FormData;
+    const res = await api.post('/v1/ai-reports/extract-pdf', payload, {
+      ...(isForm ? { headers: { 'Content-Type': 'multipart/form-data' } } : {}),
       timeout: 180000,
     });
     return res.data;
