@@ -45,12 +45,22 @@ if [ "$DB_CONN" = "sqlite" ]; then
     fi
 else
     php artisan migrate --force
+    USER_COUNT="$(php -r 'require "vendor/autoload.php"; $a = require "bootstrap/app.php"; $a->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo App\Models\User::count();' 2>/dev/null || echo 1)"
+    if [ "$USER_COUNT" = "0" ]; then
+        php artisan db:seed --force || true
+    fi
 fi
 
 php artisan storage:link || true
 php artisan config:clear || true
 
-PORT="${PORT:-8000}"
+if [ -z "${PORT:-}" ]; then
+    if [ -n "${SPACE_ID:-}" ]; then
+        PORT="7860"
+    else
+        PORT="8000"
+    fi
+fi
 export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
 echo "Starting SIMUTU FKI Backend on 0.0.0.0:${PORT}..."
 exec php artisan serve --host=0.0.0.0 --port="${PORT}" --no-reload

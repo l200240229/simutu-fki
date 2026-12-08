@@ -48,7 +48,13 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 
 # Copy Laravel application source
 COPY . .
-RUN composer dump-autoload --optimize --no-dev
+RUN composer dump-autoload --optimize --no-dev \
+    && ([ -f .env ] || cp .env.example .env) \
+    && mkdir -p storage/app/public storage/app/generated_reports storage/app/simkintt_uploads \
+        storage/framework/cache storage/framework/sessions storage/framework/views \
+        storage/logs bootstrap/cache public \
+    && chmod -R a+rwX storage bootstrap/cache \
+    && chmod a+rwX public
 
 # Configure PHP upload/execution limits & executable entrypoint (strip CRLF if built from Windows)
 COPY docker/php.ini /usr/local/etc/php/conf.d/99-fki.ini
@@ -56,6 +62,6 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
     && chmod +x /usr/local/bin/entrypoint.sh
 
-EXPOSE 8000
+EXPOSE 8000 7860
 
 CMD ["/usr/local/bin/entrypoint.sh"]
