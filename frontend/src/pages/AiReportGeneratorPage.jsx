@@ -946,56 +946,58 @@ export default function AiReportGeneratorPage() {
         </div>
       )}
 
-      {/* RIWAYAT DOKUMEN TER-GENERATE */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[#002b66] flex items-center gap-2">
-            <FileCheck2 className="w-4 h-4 text-[#045cb4]" />
-            <span>Arsip Dokumen Word (.docx) Tersusun</span>
-          </h2>
-          <span className="text-xs text-slate-400">{historyReports.length} Dokumen</span>
-        </div>
-
-        {loadingInit ? (
-          <div className="py-6 text-center text-xs text-slate-400">Memuat arsip dokumen...</div>
-        ) : historyReports.length === 0 ? (
-          <div className="py-6 text-center text-xs text-slate-400">
-            Belum ada dokumen Word (.docx) yang tersusun. Mulai dari Langkah 1 di atas.
+      {/* RIWAYAT DOKUMEN TER-GENERATE — hanya muncul setelah dosen menyusun draf narasi laporan */}
+      {narratives && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3 animate-in fade-in">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-[#002b66] flex items-center gap-2">
+              <FileCheck2 className="w-4 h-4 text-[#045cb4]" />
+              <span>Arsip Dokumen Word (.docx) Tersusun</span>
+            </h2>
+            <span className="text-xs text-slate-400">{historyReports.length} Dokumen</span>
           </div>
-        ) : (
-          <div className="divide-y divide-slate-100">
-            {historyReports.map((rep) => (
-              <div key={rep.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <div className="min-w-0">
-                  <div className="font-bold text-slate-800 truncate">{rep.title}</div>
-                  <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-2 mt-0.5">
-                    <span className="px-2 py-0.5 rounded bg-blue-50 text-[#045cb4] font-semibold">{rep.unit}</span>
-                    <span>Sumber: {rep.source_filename}</span>
-                    <span>• Penyusunan Otomatis FKI</span>
+
+          {loadingInit ? (
+            <div className="py-6 text-center text-xs text-slate-400">Memuat arsip dokumen...</div>
+          ) : historyReports.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-400">
+              Draf siap! Klik tombol <strong>Buat &amp; Unduh Word (.docx)</strong> di atas untuk menyimpan &amp; mengunduh file Word resminya.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {historyReports.map((rep) => (
+                <div key={rep.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-800 truncate">{rep.title}</div>
+                    <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-2 mt-0.5">
+                      <span className="px-2 py-0.5 rounded bg-blue-50 text-[#045cb4] font-semibold">{rep.unit}</span>
+                      <span>Sumber: {rep.source_filename}</span>
+                      <span>• Penyusunan Otomatis FKI</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => triggerBlobDownload(rep.id, rep.title)}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Unduh .DOCX</span>
+                    </button>
+                    <button
+                      onClick={() => handleDeleteHistory(rep.id)}
+                      className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
+                      title="Hapus Dokumen"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => triggerBlobDownload(rep.id, rep.title)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Unduh .DOCX</span>
-                  </button>
-                  <button
-                    onClick={() => handleDeleteHistory(rep.id)}
-                    className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
-                    title="Hapus Dokumen"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

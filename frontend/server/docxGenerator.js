@@ -101,6 +101,152 @@ function replaceParagraphTextPreserveStyle(xmlDoc, pNode, newText) {
   }
 }
 
+function getTableText(tblNode) {
+  const tNodes = tblNode.getElementsByTagName('w:t');
+  let txt = '';
+  for (let i = 0; i < tNodes.length; i += 1) {
+    txt += tNodes[i].textContent || '';
+  }
+  return txt.trim();
+}
+
+function setCellContentLines(xmlDoc, tcNode, text) {
+  const existingPs = getDirectChildrenByTag(tcNode, 'w:p');
+  for (const ep of existingPs) {
+    tcNode.removeChild(ep);
+  }
+  const paragraphs = String(text || '').split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+  if (paragraphs.length === 0) {
+    tcNode.appendChild(makeParagraph(xmlDoc, '-', { sizePt: 10, colorHex: '1E293B', spaceAfter: 60 }));
+    return;
+  }
+  paragraphs.forEach((paraText, idx) => {
+    tcNode.appendChild(
+      makeParagraph(xmlDoc, paraText, {
+        sizePt: 10,
+        colorHex: '1E293B',
+        spaceAfter: idx === paragraphs.length - 1 ? 60 : 100,
+      })
+    );
+  });
+}
+
+function formatRtlText(narratives) {
+  const rtlList = Array.isArray(narratives?.rencana_tindak_lanjut) ? narratives.rencana_tindak_lanjut : [];
+  if (rtlList.length === 0) {
+    return narratives?.pengendalian_mutu || 'Penetapan langkah tindak lanjut peningkatan mutu berkelanjutan pada periode akademik berjalan.';
+  }
+  return rtlList
+    .map(
+      (item, idx) =>
+        `${idx + 1}. Temuan: ${item.temuan || '-'}\n   Tindak Lanjut: ${item.rtl || '-'}\n   PIC: ${item.pic || '-'} | Target: ${item.waktu || '-'} (${item.indikator || '-'})`
+    )
+    .join('\n\n');
+}
+
+function resolveSectionBoxContent(headingLower, currentBab, { unit, period, metrics, narratives }) {
+  const h = String(headingLower || '').toLowerCase();
+  const prodi = metrics?.prodi || unit || 'Program Studi FKI';
+  const akred = metrics?.akreditasi || '-';
+  const mhs = metrics?.mahasiswa_aktif || '-';
+  const dosen = metrics?.jumlah_dosen || '-';
+  const rasio = metrics?.rasio_dosen_mhs || '-';
+  const ipk = metrics?.rerata_ipk || '-';
+  const masa = metrics?.rerata_masa_studi || '-';
+  const lulusan = metrics?.lulusan_5_tahun || '-';
+  const edom = metrics?.skor_edom || '-';
+  const rpps = metrics?.audit_aktivitas_rpps || '-';
+  const spmi = metrics?.audit_spmi_auditor || '-';
+  const penel = metrics?.total_penelitian || '-';
+  const pub = metrics?.total_publikasi || '-';
+  const pkm = metrics?.total_pengabdian || '-';
+
+  const ringkasan = narratives?.ringkasan_eksekutif || '';
+  const latar = narratives?.latar_belakang || '';
+  const penetapan = narratives?.penetapan_kebijakan || '';
+  const pelaksanaan = narratives?.pelaksanaan_tridharma || '';
+  const evaluasi = narratives?.evaluasi_capaian || '';
+  const pengendalian = narratives?.pengendalian_mutu || '';
+  const peningkatan = narratives?.peningkatan_mutu || '';
+  const analisis = narratives?.analisis_kinerja || '';
+  const kesimpulan = narratives?.kesimpulan || '';
+
+  if (h.includes('kurikulum')) {
+    return `${prodi} (Akreditasi: ${akred}) menerapkan kurikulum berbasis Outcome-Based Education (OBE) yang selaras dengan Kerangka Kualifikasi Nasional Indonesia (KKNI) dan kebutuhan industri.\n\n${penetapan || latar}`;
+  }
+  if (h.includes('rencana pembelajaran semester') || h.includes('rps')) {
+    return `Seluruh mata kuliah pada periode ${period} telah dilengkapi dokumen Rencana Pembelajaran Semester (RPS) berbasis OBE dengan tingkat keterlaksanaan/kesesuaian mencapai ${rpps}%.\n\n${penetapan}`;
+  }
+  if (h.includes('jadwal kuliah')) {
+    return `Penyusunan dan distribusi jadwal perkuliahan untuk ${mhs} mahasiswa aktif dengan dukungan ${dosen} dosen tetap (rasio dosen:mahasiswa ${rasio}) dilaksanakan terpadu melalui sistem akademik STAR UMS sebelum perkuliahan dimulai.`;
+  }
+  if (h.includes('sarana prasarana')) {
+    return `Ketersediaan ruang kuliah, laboratorium komputer/komunikasi, serta infrastruktur pembelajaran digital SPADA UMS dievaluasi memadai untuk mendukung proses belajar mengajar ${mhs} mahasiswa aktif.\n\n${latar}`;
+  }
+  if (h.includes('pelaksanaan perkuliahan')) {
+    return `${pelaksanaan}\n\nEvaluasi proses belajar oleh mahasiswa menghasilkan rata-rata skor EDOM sebesar ${edom} (skala 4.00) dengan keterlaksanaan RPS/RPPS tercatat ${rpps}%.`;
+  }
+  if (h.includes('kesesuaian dengan rps')) {
+    return `Berdasarkan rekap monitoring perkuliahan dan Audit Aktivitas BPM (RPPS), tingkat kesesuaian pelaksanaan pertemuan kuliah terhadap RPS tercatat sebesar ${rpps}%.\n\n${evaluasi}`;
+  }
+  if (h.includes('integrasi hasil penelitian')) {
+    return `Hasil kegiatan tridharma dosen yang meliputi ${penel} judul penelitian, ${pub} publikasi ilmiah, serta ${pkm} kegiatan pengabdian kepada masyarakat (PkM) diintegrasikan ke dalam bahan ajar, studi kasus perkuliahan, dan topik tugas akhir mahasiswa.`;
+  }
+  if (h.includes('nilai keislaman')) {
+    return `Nilai-nilai Al-Islam dan Kemuhammadiyahan (AIK) diinternalisasikan melalui pembukaan/penutupan perkuliahan dengan doa, penekanan etika akademik dan profesional Islami, serta integrasi perspektif keislaman pada kajian keilmuan ${prodi}.`;
+  }
+  if (h.includes('indek prestasi kumulatif') || h.includes('ipk')) {
+    return `Capaian rata-rata Indeks Prestasi Kumulatif (IPK) lulusan ${prodi} berada pada angka ${ipk} dari total ${lulusan} lulusan dalam 5 tahun terakhir.\n\n${evaluasi}`;
+  }
+  if (h.includes('kelulusan tepat waktu')) {
+    return `Rata-rata masa studi lulusan tercatat ${masa} tahun. Upaya pengendalian masa studi difokuskan pada pemantauan progres tugas akhir dan bimbingan akademik terstruktur.\n\n${pengendalian}`;
+  }
+  if (h.includes('pencapaian cpl')) {
+    return `Evaluasi ketercapaian Capaian Pembelajaran Lulusan (CPL) dilakukan melalui asesmen mata kuliah berbasis OBE pada SPADA UMS serta diselaraskan dengan hasil Audit Standar SPMI (${spmi}).\n\n${evaluasi}`;
+  }
+  if (h.includes('roadmap')) {
+    return `Pelaksanaan tridharma mengacu pada Peta Jalan (Roadmap) ${prodi} dan Renstra FKI UMS.\n\n${penetapan || latar}`;
+  }
+  if (h.includes('melibatkan mahasiswa') || h.includes('sesuai roadmap')) {
+    return `${pelaksanaan}\n\nTercatat ${penel} penelitian, ${pub} publikasi, dan ${pkm} pengabdian kepada masyarakat melibatkan partisipasi aktif dosen dan mahasiswa.`;
+  }
+  if (h.includes('evaluasi kese') || h.includes('evaluasi') || h.includes('c. evaluasi')) {
+    return `${evaluasi}\n\nRingkasan Metrik Evaluasi: IPK ${ipk} | Skor EDOM ${edom} | Audit Standar SPMI ${spmi} | Audit RPPS ${rpps}%.`;
+  }
+  if (h.includes('luaran publikasi') || h.includes('prosiding') || h.includes('media massa') || h.includes('teknologi tepat guna') || h.includes('buku') || h.includes('akses terbuka')) {
+    return `Capaian luaran akademik periode berjalan mencatat ${pub} publikasi ilmiah (jurnal terakreditasi SINTA/Scopus, prosiding, buku ber-ISBN, serta HaKI/karya terapan) yang didukung oleh ${penel} kegiatan penelitian dan ${pkm} pengabdian.\n\n${pelaksanaan}`;
+  }
+  if (h.includes('a. penetapan') || h === 'penetapan') {
+    return `${penetapan}\n\nStatus Akreditasi Unit: ${akred} | Jumlah Mahasiswa Aktif: ${mhs} | Dosen Tetap: ${dosen} (Rasio ${rasio}).`;
+  }
+  if (h.includes('b. pelaksanaan') || h === 'pelaksanaan') {
+    return `${pelaksanaan}\n\nCapaian Terukur: Penelitian (${penel}), Publikasi (${pub}), Pengabdian (${pkm}), Rata-rata IPK (${ipk}).`;
+  }
+  if (h.includes('d. pengendalian') || h.includes('pengendalian') || h.includes('tindak lanjut') || h.includes('feedback')) {
+    if (h.includes('rencana tindak lanjut')) {
+      return formatRtlText(narratives);
+    }
+    return `${pengendalian}\n\n${kesimpulan}`;
+  }
+  if (h.includes('e. peningkatan') || h.includes('peningkatan')) {
+    return peningkatan || kesimpulan;
+  }
+  if (h.includes('rekapitulasi capaian')) {
+    return `Rekapitulasi Capaian ${prodi} (${period}):\n- Status Akreditasi: ${akred}\n- Mahasiswa Aktif: ${mhs} | Dosen Tetap: ${dosen} (Rasio ${rasio})\n- Rerata IPK: ${ipk} | Masa Studi: ${masa} tahun | Lulusan 5 Tahun: ${lulusan}\n- Skor EDOM: ${edom} | Keterlaksanaan RPPS: ${rpps}% | Audit SPMI: ${spmi}\n- Penelitian: ${penel} | Publikasi: ${pub} | Pengabdian: ${pkm}`;
+  }
+  if (h.includes('rencana tindak lanjut') || h.includes('b. rencana tindak lanjut')) {
+    return formatRtlText(narratives);
+  }
+  if (h.includes('lampiran')) {
+    return `1. Dokumen Laporan Kinerja / Data Sumber (${prodi} - ${period})\n2. Rekapitulasi Perkuliahan, RPS & Skor EDOM (STAR UMS)\n3. Berita Acara & Laporan Audit Mutu Internal (AMI BPM UMS)\n4. Arsip Bukti Luaran Dosen & Tindak Lanjut Digital (SIMUTU FKI UMS)`;
+  }
+  if (h.includes('analisis') || h.includes('ketercapaian') || currentBab.includes('IV')) {
+    return `${analisis}\n\n${ringkasan}`;
+  }
+
+  return ringkasan || analisis || evaluasi || pelaksanaan || '-';
+}
+
 function applyReplacements(text, replacements) {
   let out = String(text || '');
   for (const [regex, val] of replacements) {
@@ -371,6 +517,59 @@ export function generateDocxBuffer(payload = {}) {
       updated = updated.replace(/……………. /g, '');
       if (updated !== fullText) {
         replaceParagraphTextPreserveStyle(xmlDoc, p, updated);
+      }
+    }
+  }
+
+  // Fill every empty section box (<w:tbl>) and CQI RTL table inside the template body
+  let currentBab = '';
+  let lastHeading = '';
+  for (let child = body.firstChild; child; child = child.nextSibling) {
+    if (child.nodeType !== 1) continue;
+    if (child.nodeName === 'w:p') {
+      const t = getParagraphText(child).trim();
+      if (!t) continue;
+      if (/^BAB\s+[IVX]+/i.test(t)) {
+        currentBab = t;
+      }
+      const low = t.toLowerCase();
+      const isInstructionOrFiller =
+        low.startsWith('petunjuk:') ||
+        low.startsWith('catatan:') ||
+        /^[1-5]\)/.test(low) ||
+        low.startsWith('cantumkan ') ||
+        low.startsWith('laporan pelaksanaan ') ||
+        low.length > 140;
+      if (!isInstructionOrFiller) {
+        lastHeading = t;
+      }
+    } else if (child.nodeName === 'w:tbl') {
+      const trs = getDirectChildrenByTag(child, 'w:tr');
+      if (trs.length === 1 && !getTableText(child)) {
+        const tcs = getDirectChildrenByTag(trs[0], 'w:tc');
+        if (tcs.length > 0) {
+          const boxText = resolveSectionBoxContent(lastHeading, currentBab, {
+            unit,
+            period,
+            metrics,
+            narratives,
+          });
+          setCellContentLines(xmlDoc, tcs[0], boxText);
+        }
+      } else if (trs.length > 1) {
+        const headerTxt = getTableText(trs[0]).toLowerCase();
+        if (headerTxt.includes('rtl tahun sebelumnya') && headerTxt.includes('tindak lanjut')) {
+          const rtlList = Array.isArray(narratives.rencana_tindak_lanjut) ? narratives.rencana_tindak_lanjut : [];
+          for (let rIdx = 1; rIdx < trs.length && rIdx - 1 < rtlList.length; rIdx += 1) {
+            const cells = getDirectChildrenByTag(trs[rIdx], 'w:tc');
+            if (cells.length >= 3 && !getTableText(trs[rIdx])) {
+              const item = rtlList[rIdx - 1];
+              setCellContentLines(xmlDoc, cells[0], item.temuan || '-');
+              setCellContentLines(xmlDoc, cells[1], `${item.rtl || '-'} (PIC: ${item.pic || '-'}, Target: ${item.waktu || '-'})`);
+              setCellContentLines(xmlDoc, cells[2], 'Arsip Digital SIMUTU FKI UMS');
+            }
+          }
+        }
       }
     }
   }
