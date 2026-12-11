@@ -18,6 +18,9 @@ import {
   BookOpen,
   ClipboardEdit,
   ShieldCheck,
+  HelpCircle,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 
 export default function AiReportGeneratorPage() {
@@ -25,6 +28,7 @@ export default function AiReportGeneratorPage() {
   const [templates, setTemplates] = useState([]);
   const [historyReports, setHistoryReports] = useState([]);
   const [loadingInit, setLoadingInit] = useState(true);
+  const [showGuide, setShowGuide] = useState(true);
 
   // Step 1: Sumber Data (Excel, PDF SIMKINTT, atau Input Nilai Manual)
   const [inputMode, setInputMode] = useState('excel'); // 'excel' | 'pdf' | 'manual'
@@ -99,7 +103,7 @@ export default function AiReportGeneratorPage() {
     }
   }, [reportType, unit, periodStr, templates]);
 
-  const handleExtractPdf = async (useSample = false) => {
+  const handleExtractPdf = async (useSample = false, autoCompose = false) => {
     if (!useSample && !pdfFile) {
       setStatusMessage({ type: 'error', text: 'Silakan pilih berkas PDF laporan SIMKINTT BPP UMS terlebih dahulu.' });
       return;
@@ -133,19 +137,29 @@ export default function AiReportGeneratorPage() {
           total_pages: res.data.total_pages,
           ocr_pages_processed: res.data.ocr_pages_processed,
         });
+        const nextMetrics = res.data.metrics || metrics;
+        const nextUnit =
+          nextMetrics.prodi && nextMetrics.prodi !== '-' ? nextMetrics.prodi : unit;
+        const nextSections = res.data.sections || sections;
         if (res.data.metrics) {
-          setMetrics(res.data.metrics);
-          if (res.data.metrics.prodi && res.data.metrics.prodi !== '-') {
-            setUnit(res.data.metrics.prodi);
-          }
+          setMetrics(nextMetrics);
+          setUnit(nextUnit);
         }
         if (res.data.sections) {
-          setSections(res.data.sections);
+          setSections(nextSections);
         }
-        setStatusMessage({
-          type: 'success',
-          text: `Data berkas PDF (${res.data.total_pages} halaman) berhasil dibaca dan siap disusun ke dalam laporan.`,
-        });
+        if (autoCompose) {
+          setStatusMessage({
+            type: 'info',
+            text: `Berkas PDF (${res.data.total_pages} halaman) terbaca. Sedang langsung menyusun draf narasi laporan...`,
+          });
+          await composeNarrativesDraft(nextMetrics, nextSections, nextUnit);
+        } else {
+          setStatusMessage({
+            type: 'success',
+            text: `Data berkas PDF (${res.data.total_pages} halaman, ${Object.keys(nextSections).length} bagian) berhasil dibaca. Lanjutkan klik "Susun Draf Narasi Laporan" pada Langkah 3.`,
+          });
+        }
       }
     } catch (err) {
       setStatusMessage({
@@ -157,7 +171,7 @@ export default function AiReportGeneratorPage() {
     }
   };
 
-  const handleExtractExcel = async () => {
+  const handleExtractExcel = async (autoCompose = false) => {
     if (!excelFile) {
       setStatusMessage({ type: 'error', text: 'Silakan pilih berkas Excel (.xlsx / .xls / .csv) terlebih dahulu.' });
       return;
@@ -172,23 +186,33 @@ export default function AiReportGeneratorPage() {
         total_pages: parsed.total_sheets,
         total_rows: parsed.total_rows,
       });
+      const cleanedMetrics = { ...metrics };
       if (parsed.metrics) {
-        const cleaned = { ...metrics };
         for (const [k, v] of Object.entries(parsed.metrics)) {
-          if (v && v !== '-') cleaned[k] = v;
-        }
-        setMetrics(cleaned);
-        if (parsed.metrics.prodi && parsed.metrics.prodi !== 'Program Studi FKI' && parsed.metrics.prodi !== '-') {
-          setUnit(parsed.metrics.prodi);
+          if (v && v !== '-') cleanedMetrics[k] = v;
         }
       }
-      if (parsed.sections) {
-        setSections(parsed.sections);
+      const nextUnit =
+        parsed.metrics?.prodi && parsed.metrics.prodi !== 'Program Studi FKI' && parsed.metrics.prodi !== '-'
+          ? parsed.metrics.prodi
+          : unit;
+      const nextSections = parsed.sections || sections;
+      setMetrics(cleanedMetrics);
+      setUnit(nextUnit);
+      setSections(nextSections);
+
+      if (autoCompose) {
+        setStatusMessage({
+          type: 'info',
+          text: `Berkas Excel "${parsed.source_file}" terbaca. Sedang langsung menyusun draf narasi laporan...`,
+        });
+        await composeNarrativesDraft(cleanedMetrics, nextSections, nextUnit);
+      } else {
+        setStatusMessage({
+          type: 'success',
+          text: `Data berkas Excel "${parsed.source_file}" (${parsed.total_sheets} sheet, ${parsed.total_rows} baris) berhasil dibaca dan dimasukkan ke kolom laporan.`,
+        });
       }
-      setStatusMessage({
-        type: 'success',
-        text: `Data berkas Excel "${parsed.source_file}" (${parsed.total_sheets} sheet, ${parsed.total_rows} baris) berhasil dibaca dan dimasukkan ke kolom laporan.`,
-      });
     } catch (err) {
       setStatusMessage({
         type: 'error',
@@ -226,16 +250,16 @@ export default function AiReportGeneratorPage() {
     });
   };
 
-  const buildPayloadSections = () => {
-    const merged = { ...sections };
+  const buildPayloadSections = (baseSections = sections) => {
+    const merged = { ...baseSections };
     if (manualNotes.trim()) {
       merged.catatan_manual = manualNotes.trim();
     }
     return merged;
   };
 
-  const buildSanitizedMetrics = () => {
-    const out = { ...metrics, prodi: metrics.prodi || unit };
+  const buildSanitizedMetrics = (rawMetrics = metrics, targetUnit = unit) => {
+    const out = { ...rawMetrics, prodi: rawMetrics.prodi || targetUnit };
     for (const [k, v] of Object.entries(out)) {
       if (v === '' || v === null || v === undefined) {
         out[k] = '-';
@@ -244,24 +268,28 @@ export default function AiReportGeneratorPage() {
     return out;
   };
 
-  const handleGenerateNarratives = async () => {
+  const composeNarrativesDraft = async (customMetrics = metrics, customSections = sections, customUnit = unit) => {
     setGeneratingDraft(true);
-    setStatusMessage(null);
     setDraftNote('');
     try {
       const res = await aiReportService.generateNarratives({
         report_type: reportType,
-        unit,
+        unit: customUnit,
         period: periodStr,
         writing_style: writingStyle,
-        metrics: buildSanitizedMetrics(),
-        sections: buildPayloadSections(),
+        metrics: buildSanitizedMetrics(customMetrics, customUnit),
+        sections: buildPayloadSections(customSections),
       });
       if (res.success && res.data) {
         setNarratives(res.data);
-        const msg = res.note || 'Draf narasi laporan berhasil disusun sesuai format baku FKI UMS.';
+        const msg =
+          res.note ||
+          'Draf narasi laporan berhasil disusun sesuai format baku FKI UMS. Silakan tinjau pada Langkah 4 lalu unduh Word (.docx).';
         setDraftNote(msg);
-        setStatusMessage({ type: 'success', text: msg });
+        setStatusMessage({
+          type: 'success',
+          text: 'Draf narasi laporan berhasil disusun otomatis! Silakan tinjau di Langkah 4 dan klik "Buat & Unduh Word (.docx)".',
+        });
       }
     } catch (err) {
       setStatusMessage({
@@ -271,6 +299,11 @@ export default function AiReportGeneratorPage() {
     } finally {
       setGeneratingDraft(false);
     }
+  };
+
+  const handleGenerateNarratives = async () => {
+    setStatusMessage(null);
+    await composeNarrativesDraft(metrics, sections, unit);
   };
 
   const triggerBlobDownload = async (reportId, reportTitle) => {
@@ -372,6 +405,52 @@ export default function AiReportGeneratorPage() {
         </div>
       </div>
 
+      {/* Panduan Singkat Dosen (Mudah Dipahami) */}
+      <div className="bg-sky-50/70 rounded-2xl border border-sky-200 shadow-2xs p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#002b66]">
+            <HelpCircle className="w-4 h-4 text-[#045cb4] shrink-0" />
+            <span>Panduan Singkat Penggunaan — Cara Cepat Menyusun Laporan Otomatis</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowGuide(!showGuide)}
+            className="text-[11px] font-semibold text-[#045cb4] hover:underline inline-flex items-center gap-1 cursor-pointer"
+          >
+            <span>{showGuide ? 'Sembunyikan' : 'Tampilkan Panduan'}</span>
+            {showGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+
+        {showGuide && (
+          <div className="space-y-3 text-xs text-slate-700">
+            <p className="leading-relaxed text-slate-600">
+              Bapak/Ibu dosen tidak perlu menyalin angka laporan universitas secara manual ke Microsoft Word. Cukup masukkan berkas laporan PDF dari <strong>SIMKINTT BPP UMS</strong> atau berkas <strong>Excel</strong> prodi — sistem otomatis membaca seluruh bagian datanya (<em>Profil Prodi, SDM Dosen, Pendidikan/IPK/EDOM, Penelitian, Publikasi, Pengabdian, Prestasi, Lulusan, Kelembagaan APPLES, Tren Mahasiswa, MBKM, hingga Audit BPM</em>) dan menyusunnya menjadi dokumen Word (<strong>.docx</strong>) sesuai template resmi FKI UMS.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="bg-white rounded-xl border border-sky-100 p-3 space-y-1">
+                <div className="font-bold text-[#002b66]">1. Masukkan Data Laporan</div>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  Pilih tab <strong>Unggah Excel</strong> atau <strong>Unggah PDF SIMKINTT</strong> lalu pilih file Anda. Jika belum memiliki berkas, pilih tab <strong>Input Nilai Manual</strong> dan isi kolom yang tersedia.
+                </p>
+              </div>
+              <div className="bg-white rounded-xl border border-sky-100 p-3 space-y-1">
+                <div className="font-bold text-[#002b66]">2. Baca &amp; Susun Otomatis (1 Klik)</div>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  Klik tombol <strong>Baca &amp; Langsung Susun Draf</strong> (atau cek angka terlebih dahulu lalu tekan <strong>Susun Draf Narasi Laporan</strong> pada Langkah 3). Pilih format template yang diinginkan di Langkah 2.
+                </p>
+              </div>
+              <div className="bg-white rounded-xl border border-sky-100 p-3 space-y-1">
+                <div className="font-bold text-[#002b66]">3. Tinjau &amp; Unduh Word (.docx)</div>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  Periksa atau sunting draf narasi di Langkah 4 bila ada catatan tambahan, lalu klik <strong>Buat &amp; Unduh Word (.docx)</strong>. Dokumen resmi langsung terunduh siap pakai.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Feedback Alert */}
       {statusMessage && (
         <div
@@ -454,8 +533,8 @@ export default function AiReportGeneratorPage() {
         {/* Mode 1: Upload Excel (.xlsx / .xls / .csv) */}
         {inputMode === 'excel' && (
           <div className="space-y-3">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-              <div className="lg:col-span-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
+              <div className="lg:col-span-5">
                 <input
                   type="file"
                   accept=".xlsx,.xls,.csv"
@@ -463,30 +542,41 @@ export default function AiReportGeneratorPage() {
                   className="w-full px-3 py-2.5 border border-dashed border-emerald-300 rounded-xl bg-emerald-50/30 text-xs file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-700 file:text-white hover:file:bg-emerald-800 cursor-pointer"
                 />
               </div>
-              <div className="lg:col-span-3">
+              <div className="lg:col-span-2">
                 <button
                   type="button"
-                  onClick={handleExtractExcel}
-                  disabled={extracting || !excelFile}
-                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  onClick={() => handleExtractExcel(false)}
+                  disabled={extracting || generatingDraft || !excelFile}
+                  className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
-                  <span>{extracting ? 'Membaca Excel...' : 'Baca Data Berkas Excel'}</span>
+                  <span>{extracting ? 'Membaca...' : 'Baca Data'}</span>
                 </button>
               </div>
               <div className="lg:col-span-3">
+                <button
+                  type="button"
+                  onClick={() => handleExtractExcel(true)}
+                  disabled={extracting || generatingDraft || !excelFile}
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#002b66] hover:bg-[#045cb4] text-white font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {extracting || generatingDraft ? <Loader2 className="w-4 h-4 animate-spin" /> : <ClipboardEdit className="w-4 h-4 text-amber-300" />}
+                  <span>Baca &amp; Langsung Susun Draf</span>
+                </button>
+              </div>
+              <div className="lg:col-span-2">
                 <button
                   type="button"
                   onClick={downloadExcelReportTemplate}
                   className="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 text-[#f5890e]" />
-                  <span>Unduh Template Excel</span>
+                  <span>Template Excel</span>
                 </button>
               </div>
             </div>
             <p className="text-[11px] text-slate-500">
-              Mendukung file Excel (.xlsx, .xls, .csv) baik berformat tabel rekap indikator maupun rekap kelas perkuliahan/EDOM. Anda tetap bisa mengedit kolom nilai di bawah sebelum menyusun laporan.
+              Mendukung file Excel (.xlsx, .xls, .csv) baik berformat rekap indikator maupun rekap kelas/EDOM. Pilih <strong>Baca &amp; Langsung Susun Draf</strong> untuk memproses file menjadi draf laporan dalam 1 klik.
             </p>
           </div>
         )}
@@ -494,8 +584,8 @@ export default function AiReportGeneratorPage() {
         {/* Mode 2: Upload PDF SIMKINTT */}
         {inputMode === 'pdf' && (
           <div className="space-y-3">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-              <div className="lg:col-span-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
+              <div className="lg:col-span-5">
                 <input
                   type="file"
                   accept=".pdf"
@@ -503,29 +593,43 @@ export default function AiReportGeneratorPage() {
                   className="w-full px-3 py-2.5 border border-dashed border-sky-300 rounded-xl bg-sky-50/40 text-xs file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#002b66] file:text-white hover:file:bg-[#045cb4] cursor-pointer"
                 />
               </div>
-              <div className="lg:col-span-3">
+              <div className="lg:col-span-2">
                 <button
                   type="button"
-                  onClick={() => handleExtractPdf(false)}
-                  disabled={extracting || !pdfFile}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#045cb4] hover:bg-[#002b66] text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  onClick={() => handleExtractPdf(false, false)}
+                  disabled={extracting || generatingDraft || !pdfFile}
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#045cb4] hover:bg-[#002b66] text-white font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileUp className="w-4 h-4" />}
-                  <span>{extracting ? 'Membaca Berkas...' : 'Baca Data Berkas PDF'}</span>
+                  <span>{extracting ? 'Membaca...' : 'Baca Data'}</span>
                 </button>
               </div>
               <div className="lg:col-span-3">
                 <button
                   type="button"
-                  onClick={() => handleExtractPdf(true)}
-                  disabled={extracting}
+                  onClick={() => handleExtractPdf(false, true)}
+                  disabled={extracting || generatingDraft || !pdfFile}
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#002b66] hover:bg-[#045cb4] text-white font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {extracting || generatingDraft ? <Loader2 className="w-4 h-4 animate-spin" /> : <ClipboardEdit className="w-4 h-4 text-amber-300" />}
+                  <span>Baca &amp; Langsung Susun Draf</span>
+                </button>
+              </div>
+              <div className="lg:col-span-2">
+                <button
+                  type="button"
+                  onClick={() => handleExtractPdf(true, false)}
+                  disabled={extracting || generatingDraft}
                   className="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {extracting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BookOpen className="w-3.5 h-3.5 text-[#f5890e]" />}
-                  <span>Contoh SIMKINTT (S1 TI)</span>
+                  <span>Contoh S1 TI</span>
                 </button>
               </div>
             </div>
+            <p className="text-[11px] text-slate-500">
+              Sistem otomatis membaca seluruh 12 bagian PDF laporan kinerja SIMKINTT BPP UMS (Profil, SDM, Pendidikan/IPK/EDOM, Penelitian, Publikasi, Pengabdian, Prestasi, Lulusan, APPLES, Tren Mahasiswa, MBKM, hingga Hasil Audit BPM).
+            </p>
           </div>
         )}
 

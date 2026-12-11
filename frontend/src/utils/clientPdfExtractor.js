@@ -32,20 +32,27 @@ export async function extractSimkinttPdfInBrowser(file, onProgress = null) {
           fn === pdfjsLib.OPS.paintImageMaskXObject
       );
       if (hasImage) {
-        scanPages.push({ pnum, page });
+        const isContinuation = linesText.toLowerCase().includes('(lanjutan)');
+        scanPages.push({ pnum, page, header: linesText, isContinuation });
       }
     }
   }
 
+  // Untuk PDF besar (> 14 halaman scan, mis. SIMKINTT 28 halaman), prioritaskan halaman utama tiap bagian
+  // agar proses OCR browser cepat (~15 detik) tanpa melewatkan satu pun dari 12 bagian indikator.
+  const targetScanPages =
+    scanPages.length > 14 ? scanPages.filter((sp) => !sp.isContinuation) : scanPages;
+
   let ocrProcessed = 0;
-  if (scanPages.length > 0) {
+  if (targetScanPages.length > 0) {
     try {
       const Tesseract = await import('tesseract.js');
       const worker = await Tesseract.createWorker('ind+eng');
-      for (let i = 0; i < scanPages.length; i += 1) {
-        const { pnum, page } = scanPages[i];
-        if (onProgress) onProgress(`Menjalankan OCR halaman ${pnum} (${i + 1}/${scanPages.length})...`);
-        const viewport = page.getViewport({ scale: 1.6 });
+      for (let i = 0; i < targetScanPages.length; i += 1) {
+        const { pnum, page, header } = targetScanPages[i];
+        const shortHdr = String(header || '').split('Analisis Kinerja')[0].trim() || `Halaman ${pnum}`;
+        if (onProgress) onProgress(`Membaca data bagian ${i + 1}/${targetScanPages.length}: ${shortHdr}...`);
+        const viewport = page.getViewport({ scale: 1.5 });
         const canvas = document.createElement('canvas');
         canvas.width = viewport.width;
         canvas.height = viewport.height;

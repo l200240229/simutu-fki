@@ -71,7 +71,7 @@ export function parseStructuredMetrics(coverText = '', sections = {}) {
     fakultas,
     published_date: publishedDate,
     akreditasi: findFirst(/akreditasi\s+(Unggul|Baik Sekali|Baik|A|B)/i, profil) || '-',
-    kode_prodi: findFirst(/Kode Prodi[^\d]*(\d{4,6})/i, profil) || '-',
+    kode_prodi: findFirst(/Kode Prodi[\s\S]{0,25}?(\d{4,6})/i, profil) || '-',
     mahasiswa_aktif: findFirst(/([\d.,]+)\s+mahasiswa aktif/i, profil) || '-',
     jumlah_dosen: normalizeNumOcr(findFirst(/([0-9IO]+)\s+dosen tetap/i, profil)),
     rasio_dosen_mhs: normalizeNumOcr(findFirst(/rasio\s+dosen\s*:\s*mahasiswa\s+([0-9\s:.,IO]+)\)/i, profil)),
@@ -80,11 +80,11 @@ export function parseStructuredMetrics(coverText = '', sections = {}) {
     rerata_masa_studi: findFirst(/masa studi\s+([\d.,]+)\s+tahun/i, pend) || '-',
     skor_edom: findFirst(/EDOM\/EPBM\s+terbaru\s*\(\d+\)\s*rata-rata\s+([\d]+(?:\.\d+)?)/i, pend) || '-',
     audit_spmi_auditor: findFirst(/AUDIT STANDAR SPMI\s+([\d]+(?:\.\d+)?)/i, audit) || '-',
-    audit_spmi_eval_diri: findFirst(/AUDITOR\s+([\d]+(?:\.\d+)?)/i, audit) || '-',
+    audit_spmi_eval_diri: findFirst(/([\d]+\.\d+)\s*EVAL\.?\s*DIRI/i, audit) || findFirst(/AUDITOR\s+([\d]+(?:\.\d+)?)/i, audit) || '-',
     audit_aktivitas_rpps: findFirst(/AUDIT AKTIVITAS \(RPPS\)\s+([\d]+(?:\.\d+)?)/i, audit) || '-',
     total_penelitian: findFirst(/([\d.,]+)\s+(?:judul\s+)?penelitian/i, penel) || '-',
     total_publikasi: findFirst(/([\d.,]+)\s+publikasi/i, pub) || '-',
-    total_pengabdian: findFirst(/([\d.,]+)\s+(?:kegiatan\s+)?pengabdian/i, pkm) || '-',
+    total_pengabdian: findFirst(/([\d.,]+)\s+(?:judul\s+|kegiatan\s+)?pengabdian/i, pkm) || '-',
   };
 }
 
