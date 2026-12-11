@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { aiReportService } from '../services/api';
 import { extractSimkinttPdfInBrowser } from '../utils/clientPdfExtractor';
+import { extractExcelReportInBrowser, downloadExcelReportTemplate } from '../utils/clientExcelExtractor';
 import { useAuth } from '../context/AuthContext';
 import {
   FileUp,
   FileText,
+  FileSpreadsheet,
+  PenLine,
   Download,
   CheckCircle2,
   AlertCircle,
@@ -23,26 +26,29 @@ export default function AiReportGeneratorPage() {
   const [historyReports, setHistoryReports] = useState([]);
   const [loadingInit, setLoadingInit] = useState(true);
 
-  // Step 1: PDF Extraction
+  // Step 1: Sumber Data (Excel, PDF SIMKINTT, atau Input Nilai Manual)
+  const [inputMode, setInputMode] = useState('excel'); // 'excel' | 'pdf' | 'manual'
+  const [excelFile, setExcelFile] = useState(null);
   const [pdfFile, setPdfFile] = useState(null);
   const [extracting, setExtracting] = useState(false);
   const [extractInfo, setExtractInfo] = useState(null);
+  const [manualNotes, setManualNotes] = useState('');
   const [metrics, setMetrics] = useState({
     prodi: 'S1 Teknik Informatika',
     fakultas: 'Fakultas Komunikasi dan Informatika',
-    akreditasi: '-',
-    mahasiswa_aktif: '-',
-    jumlah_dosen: '-',
-    rasio_dosen_mhs: '-',
-    lulusan_5_tahun: '-',
-    rerata_ipk: '-',
-    rerata_masa_studi: '-',
-    skor_edom: '-',
-    total_penelitian: '-',
-    total_publikasi: '-',
-    total_pengabdian: '-',
-    audit_spmi_auditor: '-',
-    audit_aktivitas_rpps: '-',
+    akreditasi: '',
+    mahasiswa_aktif: '',
+    jumlah_dosen: '',
+    rasio_dosen_mhs: '',
+    lulusan_5_tahun: '',
+    rerata_ipk: '',
+    rerata_masa_studi: '',
+    skor_edom: '',
+    total_penelitian: '',
+    total_publikasi: '',
+    total_pengabdian: '',
+    audit_spmi_auditor: '',
+    audit_aktivitas_rpps: '',
   });
   const [sections, setSections] = useState({});
 
@@ -122,6 +128,7 @@ export default function AiReportGeneratorPage() {
       }
       if (res.success && res.data) {
         setExtractInfo({
+          source_type: 'pdf',
           source_file: res.data.source_file,
           total_pages: res.data.total_pages,
           ocr_pages_processed: res.data.ocr_pages_processed,
@@ -137,7 +144,7 @@ export default function AiReportGeneratorPage() {
         }
         setStatusMessage({
           type: 'success',
-          text: `Data berkas universitas (${res.data.total_pages} halaman) berhasil dibaca dan siap disusun ke dalam laporan.`,
+          text: `Data berkas PDF (${res.data.total_pages} halaman) berhasil dibaca dan siap disusun ke dalam laporan.`,
         });
       }
     } catch (err) {
@@ -150,6 +157,93 @@ export default function AiReportGeneratorPage() {
     }
   };
 
+  const handleExtractExcel = async () => {
+    if (!excelFile) {
+      setStatusMessage({ type: 'error', text: 'Silakan pilih berkas Excel (.xlsx / .xls / .csv) terlebih dahulu.' });
+      return;
+    }
+    setExtracting(true);
+    setStatusMessage(null);
+    try {
+      const parsed = await extractExcelReportInBrowser(excelFile);
+      setExtractInfo({
+        source_type: 'excel',
+        source_file: parsed.source_file,
+        total_pages: parsed.total_sheets,
+        total_rows: parsed.total_rows,
+      });
+      if (parsed.metrics) {
+        const cleaned = { ...metrics };
+        for (const [k, v] of Object.entries(parsed.metrics)) {
+          if (v && v !== '-') cleaned[k] = v;
+        }
+        setMetrics(cleaned);
+        if (parsed.metrics.prodi && parsed.metrics.prodi !== 'Program Studi FKI' && parsed.metrics.prodi !== '-') {
+          setUnit(parsed.metrics.prodi);
+        }
+      }
+      if (parsed.sections) {
+        setSections(parsed.sections);
+      }
+      setStatusMessage({
+        type: 'success',
+        text: `Data berkas Excel "${parsed.source_file}" (${parsed.total_sheets} sheet, ${parsed.total_rows} baris) berhasil dibaca dan dimasukkan ke kolom laporan.`,
+      });
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Gagal membaca berkas Excel. Pastikan format file (.xlsx, .xls, atau .csv) valid.',
+      });
+    } finally {
+      setExtracting(false);
+    }
+  };
+
+  const handleResetManualMetrics = () => {
+    setExtractInfo(null);
+    setSections({});
+    setManualNotes('');
+    setMetrics({
+      prodi: unit || 'S1 Teknik Informatika',
+      fakultas: 'Fakultas Komunikasi dan Informatika',
+      akreditasi: '',
+      mahasiswa_aktif: '',
+      jumlah_dosen: '',
+      rasio_dosen_mhs: '',
+      lulusan_5_tahun: '',
+      rerata_ipk: '',
+      rerata_masa_studi: '',
+      skor_edom: '',
+      total_penelitian: '',
+      total_publikasi: '',
+      total_pengabdian: '',
+      audit_spmi_auditor: '',
+      audit_aktivitas_rpps: '',
+    });
+    setStatusMessage({
+      type: 'success',
+      text: 'Kolom input nilai telah dikosongkan. Silakan isi data capaian unit secara manual.',
+    });
+  };
+
+  const buildPayloadSections = () => {
+    const merged = { ...sections };
+    if (manualNotes.trim()) {
+      merged.catatan_manual = manualNotes.trim();
+    }
+    return merged;
+  };
+
+  const buildSanitizedMetrics = () => {
+    const out = { ...metrics, prodi: metrics.prodi || unit };
+    for (const [k, v] of Object.entries(out)) {
+      if (v === '' || v === null || v === undefined) {
+        out[k] = '-';
+      }
+    }
+    return out;
+  };
+
   const handleGenerateNarratives = async () => {
     setGeneratingDraft(true);
     setStatusMessage(null);
@@ -160,8 +254,8 @@ export default function AiReportGeneratorPage() {
         unit,
         period: periodStr,
         writing_style: writingStyle,
-        metrics,
-        sections,
+        metrics: buildSanitizedMetrics(),
+        sections: buildPayloadSections(),
       });
       if (res.success && res.data) {
         setNarratives(res.data);
@@ -217,12 +311,12 @@ export default function AiReportGeneratorPage() {
         title,
         author_name: authorName,
         kaprodi_name: kaprodiName,
-        metrics,
-        sections,
+        metrics: buildSanitizedMetrics(),
+        sections: buildPayloadSections(),
         narratives,
         ai_provider: 'sistem_otomatis_fki',
         ai_model: writingStyle,
-        source_filename: extractInfo?.source_file || 'SIMKINTT_BPP_UMS.pdf',
+        source_filename: extractInfo?.source_file || 'Input Manual Dosen / UPM',
       });
       if (res.success && res.data) {
         setStatusMessage({
@@ -267,7 +361,7 @@ export default function AiReportGeneratorPage() {
               Penyusunan Laporan Mutu &amp; Tridharma Berbasis Data Universitas
             </h1>
             <p className="text-xs text-sky-100 max-w-3xl leading-relaxed">
-              Mengolah berkas PDF laporan kinerja dari sistem universitas (SIMKINTT BPP UMS) menjadi draf narasi analisis terstruktur dan dokumen Microsoft Word (<strong>.docx</strong>) sesuai format baku SPMI Fakultas Komunikasi dan Informatika UMS.
+              Mengolah data laporan dari berkas <strong>Excel (.xlsx/.csv)</strong>, berkas <strong>PDF SIMKINTT BPP UMS</strong>, maupun <strong>pengisian nilai manual</strong> menjadi draf narasi analisis terstruktur dan dokumen Microsoft Word (<strong>.docx</strong>) sesuai format baku SPMI Fakultas Komunikasi dan Informatika UMS.
             </p>
           </div>
           <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 text-xs shrink-0">
@@ -284,11 +378,15 @@ export default function AiReportGeneratorPage() {
           className={`p-3.5 rounded-xl border text-xs flex items-center gap-2.5 animate-in fade-in ${
             statusMessage.type === 'error'
               ? 'bg-red-50 border-red-200 text-red-800'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : statusMessage.type === 'info'
+                ? 'bg-sky-50 border-sky-200 text-sky-900'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-800'
           }`}
         >
           {statusMessage.type === 'error' ? (
             <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+          ) : statusMessage.type === 'info' ? (
+            <Loader2 className="w-4 h-4 text-[#045cb4] animate-spin shrink-0" />
           ) : (
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           )}
@@ -296,60 +394,178 @@ export default function AiReportGeneratorPage() {
         </div>
       )}
 
-      {/* LANGKAH 1: SUMBER DATA BERKAS UNIVERSITAS */}
+      {/* LANGKAH 1: SUMBER DATA BERKAS UNIVERSITAS / EXCEL / INPUT MANUAL */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2.5">
-            <span className="w-7 h-7 rounded-lg bg-[#002b66] text-white font-black text-xs flex items-center justify-center">
+            <span className="w-7 h-7 rounded-lg bg-[#002b66] text-white font-black text-xs flex items-center justify-center shrink-0">
               1
             </span>
             <div>
               <h2 className="text-sm font-bold text-[#002b66]">
-                Sumber Data: Unggah Berkas PDF Laporan Universitas (SIMKINTT BPP UMS)
+                Sumber Data Laporan: Unggah Excel, PDF SIMKINTT, atau Input Nilai Manual
               </h2>
               <p className="text-[11px] text-slate-500">
-                Sistem otomatis membaca capaian indikator, profil SDM, pembelajaran, penelitian, pengabdian, hingga hasil audit BPM dari berkas unggahan Anda.
+                Unggah file laporan Excel/PDF agar nilai terbaca otomatis ke laporan, atau isi langsung kolom nilai jika belum memiliki berkas.
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => handleExtractPdf(true)}
-            disabled={extracting}
-            className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
-          >
-            {extracting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BookOpen className="w-3.5 h-3.5 text-[#f5890e]" />}
-            <span>Gunakan Contoh Berkas SIMKINTT (S1 TI)</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          <div className="lg:col-span-8">
-            <input
-              type="file"
-              accept=".pdf"
-              onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
-              className="w-full px-3 py-2.5 border border-dashed border-sky-300 rounded-xl bg-sky-50/40 text-xs file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#002b66] file:text-white hover:file:bg-[#045cb4] cursor-pointer"
-            />
-          </div>
-          <div className="lg:col-span-4">
+          <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0">
             <button
               type="button"
-              onClick={() => handleExtractPdf(false)}
-              disabled={extracting || !pdfFile}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#045cb4] hover:bg-[#002b66] text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              onClick={() => setInputMode('excel')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                inputMode === 'excel'
+                  ? 'bg-[#002b66] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#002b66]'
+              }`}
             >
-              {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileUp className="w-4 h-4" />}
-              <span>{extracting ? 'Membaca Berkas...' : 'Baca Data Berkas PDF'}</span>
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              <span>Unggah Excel</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputMode('pdf')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                inputMode === 'pdf'
+                  ? 'bg-[#002b66] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#002b66]'
+              }`}
+            >
+              <FileUp className="w-3.5 h-3.5" />
+              <span>Unggah PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputMode('manual')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                inputMode === 'manual'
+                  ? 'bg-[#002b66] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#002b66]'
+              }`}
+            >
+              <PenLine className="w-3.5 h-3.5" />
+              <span>Input Nilai Manual</span>
             </button>
           </div>
         </div>
 
+        {/* Mode 1: Upload Excel (.xlsx / .xls / .csv) */}
+        {inputMode === 'excel' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+              <div className="lg:col-span-6">
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  onChange={(e) => setExcelFile(e.target.files?.[0] || null)}
+                  className="w-full px-3 py-2.5 border border-dashed border-emerald-300 rounded-xl bg-emerald-50/30 text-xs file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-700 file:text-white hover:file:bg-emerald-800 cursor-pointer"
+                />
+              </div>
+              <div className="lg:col-span-3">
+                <button
+                  type="button"
+                  onClick={handleExtractExcel}
+                  disabled={extracting || !excelFile}
+                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
+                  <span>{extracting ? 'Membaca Excel...' : 'Baca Data Berkas Excel'}</span>
+                </button>
+              </div>
+              <div className="lg:col-span-3">
+                <button
+                  type="button"
+                  onClick={downloadExcelReportTemplate}
+                  className="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#f5890e]" />
+                  <span>Unduh Template Excel</span>
+                </button>
+              </div>
+            </div>
+            <p className="text-[11px] text-slate-500">
+              Mendukung file Excel (.xlsx, .xls, .csv) baik berformat tabel rekap indikator maupun rekap kelas perkuliahan/EDOM. Anda tetap bisa mengedit kolom nilai di bawah sebelum menyusun laporan.
+            </p>
+          </div>
+        )}
+
+        {/* Mode 2: Upload PDF SIMKINTT */}
+        {inputMode === 'pdf' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+              <div className="lg:col-span-6">
+                <input
+                  type="file"
+                  accept=".pdf"
+                  onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
+                  className="w-full px-3 py-2.5 border border-dashed border-sky-300 rounded-xl bg-sky-50/40 text-xs file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#002b66] file:text-white hover:file:bg-[#045cb4] cursor-pointer"
+                />
+              </div>
+              <div className="lg:col-span-3">
+                <button
+                  type="button"
+                  onClick={() => handleExtractPdf(false)}
+                  disabled={extracting || !pdfFile}
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#045cb4] hover:bg-[#002b66] text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileUp className="w-4 h-4" />}
+                  <span>{extracting ? 'Membaca Berkas...' : 'Baca Data Berkas PDF'}</span>
+                </button>
+              </div>
+              <div className="lg:col-span-3">
+                <button
+                  type="button"
+                  onClick={() => handleExtractPdf(true)}
+                  disabled={extracting}
+                  className="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {extracting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BookOpen className="w-3.5 h-3.5 text-[#f5890e]" />}
+                  <span>Contoh SIMKINTT (S1 TI)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Mode 3: Input Manual Tanpa File */}
+        {inputMode === 'manual' && (
+          <div className="p-3.5 rounded-xl bg-sky-50/60 border border-sky-200 text-xs text-slate-700 space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="font-semibold text-[#002b66]">
+                Mode Input Manual Aktif — tidak perlu mengunggah file PDF/Excel. Silakan isi langsung kolom nilai capaian di bawah ini, lalu lanjut ke Langkah 2 &amp; 3.
+              </div>
+              <button
+                type="button"
+                onClick={handleResetManualMetrics}
+                className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[11px] font-bold shrink-0 cursor-pointer"
+              >
+                Kosongkan Semua Kolom
+              </button>
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                Catatan / Temuan Khusus Unit (Opsional — ikut dimasukkan ke narasi laporan)
+              </label>
+              <textarea
+                rows="2"
+                value={manualNotes}
+                onChange={(e) => setManualNotes(e.target.value)}
+                placeholder="Contoh: Kehadiran dosen mencapai 16 pertemuan penuh di SPADA, kendala rasio pembimbingan tugas akhir masih tinggi, publikasi SINTA meningkat 20%..."
+                className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white text-xs focus:outline-hidden focus:ring-2 focus:ring-[#045cb4]/30"
+              />
+            </div>
+          </div>
+        )}
+
         {extractInfo && (
           <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <strong>Berkas Sumber Aktif:</strong> {extractInfo.source_file} ({extractInfo.total_pages} halaman terbaca)
+              <strong>Berkas Sumber Aktif:</strong> {extractInfo.source_file}{' '}
+              {extractInfo.source_type === 'excel'
+                ? `(${extractInfo.total_pages} sheet, ${extractInfo.total_rows || 0} baris terbaca)`
+                : `(${extractInfo.total_pages} halaman terbaca)`}
             </div>
             <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">
               {Object.keys(sections).length} Bagian Data Terindeks
@@ -357,34 +573,35 @@ export default function AiReportGeneratorPage() {
           </div>
         )}
 
-        {/* Metrics Grid */}
+        {/* Metrics Grid — selalu dapat diisi/diedit langsung */}
         <div>
           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-            Ringkasan Data Terbaca (Dapat Disesuaikan Sebelum Penyusunan Dokumen)
+            Kolom Nilai Capaian Unit (Otomatis Terisi dari Excel/PDF atau Dapat Diinput Langsung)
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs">
             {[
-              { key: 'akreditasi', label: 'Akreditasi' },
-              { key: 'mahasiswa_aktif', label: 'Mhs Aktif' },
-              { key: 'jumlah_dosen', label: 'Dosen Tetap' },
-              { key: 'rasio_dosen_mhs', label: 'Rasio Dosen:Mhs' },
-              { key: 'rerata_ipk', label: 'Rerata IPK' },
-              { key: 'skor_edom', label: 'Skor EDOM' },
-              { key: 'audit_aktivitas_rpps', label: 'RPPS BPM (%)' },
-              { key: 'audit_spmi_auditor', label: 'Audit SPMI' },
-              { key: 'rerata_masa_studi', label: 'Masa Studi (Thn)' },
-              { key: 'lulusan_5_tahun', label: 'Lulusan 5 Thn' },
-              { key: 'total_penelitian', label: 'Penelitian' },
-              { key: 'total_publikasi', label: 'Publikasi' },
-              { key: 'total_pengabdian', label: 'Pengabdian' },
+              { key: 'akreditasi', label: 'Akreditasi', ph: 'Unggul' },
+              { key: 'mahasiswa_aktif', label: 'Mhs Aktif', ph: '1032' },
+              { key: 'jumlah_dosen', label: 'Dosen Tetap', ph: '24' },
+              { key: 'rasio_dosen_mhs', label: 'Rasio Dosen:Mhs', ph: '1 : 43' },
+              { key: 'rerata_ipk', label: 'Rerata IPK', ph: '3.62' },
+              { key: 'skor_edom', label: 'Skor EDOM', ph: '3.78' },
+              { key: 'audit_aktivitas_rpps', label: 'RPPS / RPS (%)', ph: '98.5' },
+              { key: 'audit_spmi_auditor', label: 'Audit SPMI', ph: '3.72' },
+              { key: 'rerata_masa_studi', label: 'Masa Studi (Thn)', ph: '3.9' },
+              { key: 'lulusan_5_tahun', label: 'Lulusan 5 Thn', ph: '845' },
+              { key: 'total_penelitian', label: 'Penelitian', ph: '38' },
+              { key: 'total_publikasi', label: 'Publikasi', ph: '74' },
+              { key: 'total_pengabdian', label: 'Pengabdian (PkM)', ph: '29' },
             ].map((item) => (
               <div key={item.key} className="bg-slate-50 border border-slate-200 rounded-xl p-2">
-                <label className="block text-[10px] text-slate-500 font-semibold truncate">{item.label}</label>
+                <label className="block text-[10px] text-slate-600 font-semibold truncate">{item.label}</label>
                 <input
                   type="text"
+                  placeholder={item.ph}
                   value={metrics[item.key] ?? ''}
                   onChange={(e) => setMetrics({ ...metrics, [item.key]: e.target.value })}
-                  className="w-full mt-0.5 font-bold text-[#002b66] bg-white border border-slate-200 rounded px-1.5 py-0.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-[#045cb4]"
+                  className="w-full mt-0.5 font-bold text-[#002b66] bg-white border border-slate-200 rounded px-1.5 py-1 text-xs placeholder:text-slate-300 placeholder:font-normal focus:outline-hidden focus:ring-1 focus:ring-[#045cb4]"
                 />
               </div>
             ))}
@@ -529,7 +746,7 @@ export default function AiReportGeneratorPage() {
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11.5px] text-slate-600 leading-relaxed flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-[#045cb4] shrink-0 mt-0.5" />
               <span>
-                Seluruh draf narasi disusun langsung dari data berkas SIMKINTT yang sudah dibaca pada Langkah 1, tanpa memerlukan pengaturan teknis tambahan dari Bapak/Ibu dosen. Hasilnya dapat langsung disunting sebelum diunduh.
+                Seluruh draf narasi disusun langsung dari data berkas Excel, PDF SIMKINTT, maupun input nilai manual pada Langkah 1, tanpa memerlukan pengaturan teknis tambahan dari Bapak/Ibu dosen. Hasilnya dapat langsung disunting sebelum diunduh.
               </span>
             </div>
 

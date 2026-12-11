@@ -384,7 +384,7 @@ export function generateDocxBuffer(payload = {}) {
 
   insertNode(makePageBreakParagraph(xmlDoc));
   insertNode(
-    makeParagraph(xmlDoc, 'LAMPIRAN DATA TERINTEGRASI (SIMKINTT BPP UMS & RTL OTOMATIS)', {
+    makeParagraph(xmlDoc, 'LAMPIRAN DATA TERINTEGRASI (CAPAIAN MUTU & RTL OTOMATIS)', {
       bold: true,
       sizePt: 13,
       colorHex: '002B66',
@@ -392,10 +392,13 @@ export function generateDocxBuffer(payload = {}) {
       spaceAfter: 120,
     })
   );
+  const srcDesc = payload.source_filename
+    ? `sumber data "${payload.source_filename}"`
+    : 'dokumen & rekapitulasi capaian mutu unit';
   insertNode(
     makeParagraph(
       xmlDoc,
-      `Data berikut diekstrak secara otomatis dari dokumen laporan sistem universitas (SIMKINTT BPP UMS) untuk ${unit} pada periode ${period}.`,
+      `Data berikut dihimpun secara otomatis dari ${srcDesc} untuk ${unit} pada periode ${period}.`,
       { sizePt: 10, colorHex: '334155', spaceAfter: 140 }
     )
   );

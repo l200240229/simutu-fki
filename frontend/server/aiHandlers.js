@@ -248,7 +248,8 @@ export async function handleAiReports(req, res, subPath, body, authCtx) {
     let snippetText = '';
     for (const [secKey, secBody] of Object.entries(sections)) {
       if (secKey === 'cover') continue;
-      const clean = String(secBody || '').replace(/\s+/g, ' ').slice(0, 750);
+      const limit = secKey.startsWith('excel_') || secKey === 'catatan_manual' ? 1400 : 750;
+      const clean = String(secBody || '').replace(/\s+/g, ' ').slice(0, limit);
       snippetText += `[${secKey}]: ${clean}\n`;
     }
 
@@ -258,7 +259,8 @@ export async function handleAiReports(req, res, subPath, body, authCtx) {
         : 'Gunakan gaya bahasa resmi dokumen mutu perguruan tinggi (ringkas, formal, dan terstruktur sesuai standar AMI/SPMI).';
 
     const systemPrompt = `Anda adalah Asisten Penjaminan Mutu Akademik (GPM/UPM) Fakultas Komunikasi dan Informatika Universitas Muhammadiyah Surakarta (FKI UMS). ${styleInstruction} Jangan mengarang angka di luar data yang diberikan.`;
-    const userPrompt = `Buatkan narasi laporan jenis '${reportType}' untuk unit '${unit}' periode '${period}' berdasarkan data SIMKINTT BPP UMS berikut:\n\nMETRIK UTAMA:\n${JSON.stringify(metrics, null, 2)}\n\nRINGKASAN TEKS HASIL EKSTRAK SIMKINTT:\n${snippetText}\n\nKembalikan HANYA JSON valid (tanpa markdown fence) dengan struktur key persis berikut:\n{\n  "ringkasan_eksekutif": "1 paragraf ringkas mencakup angka utama",\n  "latar_belakang": "1-2 paragraf latar belakang kondisi awal unit & prodi",\n  "penetapan_kebijakan": "1 paragraf standar & target terukur",\n  "pelaksanaan_tridharma": "1-2 paragraf pelaksanaan pendidikan, penelitian, publikasi, dan PkM",\n  "evaluasi_capaian": "1-2 paragraf evaluasi AMI, EDOM, CPL/IPK, dan RPPS",\n  "pengendalian_mutu": "1 paragraf tindakan pengendalian atas temuan evaluasi",\n  "peningkatan_mutu": "1 paragraf peningkatan target/prosedur periode berikutnya",\n  "analisis_kinerja": "1-2 paragraf analisis kesenjangan capaian vs standar/rata-rata UMS",\n  "kesimpulan": "1 paragraf kesimpulan menyeluruh",\n  "rencana_tindak_lanjut": [ {"temuan": "...", "rtl": "...", "pic": "...", "waktu": "...", "indikator": "..."} ]\n}`;
+    const contextLabel = snippetText ? `RINGKASAN DATA BERKAS / CATATAN TAMBAHAN:\n${snippetText}\n\n` : '';
+    const userPrompt = `Buatkan narasi laporan jenis '${reportType}' untuk unit '${unit}' periode '${period}' berdasarkan data capaian resmi (dari Excel/PDF/input manual) berikut:\n\nMETRIK UTAMA:\n${JSON.stringify(metrics, null, 2)}\n\n${contextLabel}Kembalikan HANYA JSON valid (tanpa markdown fence) dengan struktur key persis berikut:\n{\n  "ringkasan_eksekutif": "1 paragraf ringkas mencakup angka utama",\n  "latar_belakang": "1-2 paragraf latar belakang kondisi awal unit & prodi",\n  "penetapan_kebijakan": "1 paragraf standar & target terukur",\n  "pelaksanaan_tridharma": "1-2 paragraf pelaksanaan pendidikan, penelitian, publikasi, dan PkM",\n  "evaluasi_capaian": "1-2 paragraf evaluasi AMI, EDOM, CPL/IPK, dan RPPS",\n  "pengendalian_mutu": "1 paragraf tindakan pengendalian atas temuan evaluasi",\n  "peningkatan_mutu": "1 paragraf peningkatan target/prosedur periode berikutnya",\n  "analisis_kinerja": "1-2 paragraf analisis kesenjangan capaian vs standar/rata-rata UMS",\n  "kesimpulan": "1 paragraf kesimpulan menyeluruh",\n  "rencana_tindak_lanjut": [ {"temuan": "...", "rtl": "...", "pic": "...", "waktu": "...", "indikator": "..."} ]\n}`;
 
     for (const cand of candidates) {
       try {
@@ -351,6 +353,7 @@ export async function handleAiReports(req, res, subPath, body, authCtx) {
       year: new Date().getFullYear(),
       author_name: author_name || authCtx?.user?.name || 'Tim Penjaminan Mutu FKI',
       kaprodi_name: kaprodi_name || 'Ketua Program Studi',
+      source_filename,
       metrics,
       narratives,
     });
@@ -416,6 +419,7 @@ export async function handleAiReports(req, res, subPath, body, authCtx) {
       year: new Date().getFullYear(),
       author_name: report.author_name || 'Tim Penjaminan Mutu FKI',
       kaprodi_name: report.kaprodi_name || 'Ketua Program Studi',
+      source_filename: report.source_filename,
       metrics: report.extracted_metrics || {},
       narratives: report.generated_narratives || {},
     });
